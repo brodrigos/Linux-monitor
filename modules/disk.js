@@ -205,4 +205,20 @@ router.post('/api/disk-cleanup', async (req, res) => {
   }
 });
 
-module.exports = router;
+module.exports = {
+  register(app) {
+    app.use('/api/disk', router);
+    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
+    app.plugins.registerPlugin({
+      name: 'disk',
+      version: '1.0.0',
+      description: 'Gerenciamento de disco e limpeza',
+      routes: [
+        'GET /api/disk/dir-scan',
+        'GET /api/disk/disk-suggestions',
+        'POST /api/disk/disk-cleanup'
+      ]
+    });
+  },
+  router
+};

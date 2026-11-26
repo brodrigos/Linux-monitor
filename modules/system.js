@@ -125,4 +125,21 @@ router.post('/api/process/action', (req, res) => {
   }
 });
 
-module.exports = router;
+module.exports = {
+  register(app) {
+    app.use('/api/system', router);
+    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
+    app.plugins.registerPlugin({
+      name: 'system',
+      version: '1.0.0',
+      description: 'Gerenciamento de serviços e processos',
+      routes: [
+        'GET /api/system/services',
+        'POST /api/system/service/action',
+        'GET /api/system/processes',
+        'POST /api/system/process/action'
+      ]
+    });
+  },
+  router
+};

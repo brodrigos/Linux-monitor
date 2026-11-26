@@ -1,100 +1,111 @@
 const express = require('express');
 const si = require('systeminformation');
-const { execSync } = require('child_process');
 const router = express.Router();
-
-/**
- * Obtém métricas do sistema
- */
-async function getSystemMetrics() {
-  const [cpu, mem, fsSize, osInfo, time] = await Promise.all([
-    si.cpu(),
-    si.mem(),
-    si.fsSize(),
-    si.osInfo(),
-    si.time()
-  ]);
-
-  // Processa disks
-  const disks = fsSize.map(disk => ({
-    ...disk,
-    usedPercent: disk.used / disk.size * 100
-  }));
-
-  return {
-    cpu: {
-      manufacturer: cpu.manufacturer,
-      brand: cpu.brand,
-      speed: cpu.speed,
-      cores: cpu.cores,
-      vendor: cpu.vendor
-    },
-    cpuTemp: {
-      temperatures: [],
-      main: null
-    },
-    mem: {
-      total: mem.total,
-      available: mem.available,
-      used: mem.used,
-      free: mem.free,
-      shared: mem.shared,
-      buffers: mem.buffers,
-      cached: mem.cached,
-      usedPercent: mem.used / mem.total * 100
-    },
-    disks,
-    os: {
-      hostname: osInfo.hostname,
-      platform: osInfo.platform,
-      distro: osInfo.distro,
-      release: osInfo.release,
-      kernel: osInfo.kernel,
-      arch: osInfo.arch,
-      type: osInfo.type
-    },
-    time: {
-      currentTime: time.currentTime,
-      timezone: time.timezone,
-      timezoneOffset: time.tzOffset
-    }
-  };
-}
 
 /**
  * GET /api/status — Retorna métricas do sistema
  */
 router.get('/api/status', async (req, res) => {
   try {
-    const metrics = await getSystemMetrics();
-    res.json(metrics);
+    const [osInfo, mem, fsSize, cpu, time] = await Promise.all([
+      si.osInfo(),
+      si.mem(),
+      si.fsSize(),
+      si.cpu(),
+      si.time()
+    ]);
+
+    res.json({
+      os: {
+        hostname: osInfo.hostname,
+        platform: osInfo.platform,
+        distro: osInfo.distro,
+        release: osInfo.release,
+        kernel: osInfo.kernel,
+        arch: osInfo.arch
+      },
+      cpu: {
+        manufacturer: cpu.manufacturer,
+        brand: cpu.brand,
+        speed: cpu.speed,
+        cores: cpu.cores,
+        vendor: cpu.vendor
+      },
+      mem: {
+        total: mem.total,
+        available: mem.available,
+        used: mem.used,
+        free: mem.free,
+        usedPercent: mem.active ? (mem.used / mem.total * 100).toFixed(2) : 0
+      },
+      disks: fsSize.map(disk => ({
+        ...disk,
+        use: (disk.used / disk.size * 100).toFixed(2),
+        rw: disk.rw ? true : false
+      })),
+      time: {
+        timezone: time.timezone,
+        timezoneOffset: time.timezoneOffset
+      }
+    });
   } catch (err) {
-    res.json({ error: err.message });
+    res.status(500).json({ error: err.message });
   }
 });
 
 /**
- * GET /api/stream — SSE com métricas a cada 2s
+ * GET /api/stream — Server-Sent Events para métricas em tempo real
  */
-router.get('/api/stream', (req, res) => {
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
+router.get('/api/stream', async (req, res) => {
+  res.set('Content-Type', 'text/event-stream');
+  res.set('Cache-Control', 'no-cache');
+  res.set('Connection', 'keep-alive');
 
-  res.write('keepalive\n');
-
-  const interval = setInterval(async () => {
+  const sendStatus = async () => {
     try {
-      const metrics = await getSystemMetrics();
-      res.write(`data: ${JSON.stringify(metrics)}\n\n`);
+      const [osInfo, mem, fsSize, cpu, time] = await Promise.all([
+        si.osInfo(),
+        si.mem(),
+        si.fsSize(),
+        si.cpu(),
+        si.time()
+      ]);
+
+      const data = JSON.stringify({
+        os: osInfo,
+        cpu: cpu,
+        mem: mem,
+        disks: fsSize,
+        time: time
+      });
+
+      res.write(`data: ${data}\n\n`);
     } catch (err) {
       res.write(`error: ${err.message}\n\n`);
     }
-  }, 2000);
+  };
 
-  req.on('close', () => {
+  res.on('close', () => {
     clearInterval(interval);
   });
+
+  const interval = setInterval(sendStatus, 2000);
+  sendStatus();
 });
 
-module.exports = router;
+module.exports = {
+  register(app) {
+    app.use('/api/status', router);
+    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
+    app.plugins.registerPlugin({
+      name: 'status',
+      version: '1.0.0',
+      description: 'Métricas do sistema em tempo real',
+      routes: [
+        'GET /api/status/status',
+        'GET /api/status/stream'
+      ]
+    });
+  },
+  router
+};

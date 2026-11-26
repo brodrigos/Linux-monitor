@@ -1,108 +1,63 @@
 const express = require('express');
 const { execSync } = require('child_process');
+const si = require('systeminformation');
 const router = express.Router();
 
-const criticalPkgs = [
-  'systemd', 'snapd', 'bash', 'core', 'libc6',
-  'linux-base', 'ubuntu-keyring', 'linux-monitor',
-  'linux-modules', 'linux-image', 'linux-headers',
-  'udev', 'dbus', 'systemd-sysv', 'init',
-  'shim', 'grub', 'plymouth'
-];
-
 /**
- * GET /api/apps — Lista apps instalados (snap + apt)
+ * GET /api/apps — Lista aplicações instaladas (snap)
  */
 router.get('/api/apps', (req, res) => {
   try {
-    const apps = { snap: [], apt: [] };
+    const apps = execSync('snap list 2>/dev/null || echo ""', { encoding: 'utf-8' });
+    const lines = apps.trim().split('\n').filter(Boolean).slice(1); // Remove header
 
-    // Snap packages
-    try {
-      const snapOutput = execSync('snap list 2>/dev/null || echo ""', { encoding: 'utf-8' });
-      const lines = snapOutput.trim().split('\n').filter(Boolean).slice(1);
-      lines.forEach(line => {
-        const parts = line.split(/\s+/);
-        if (parts.length >= 3) {
-          apps.snap.push({
-            name: parts[0],
-            version: parts[1],
-            revision: parts[parts.length - 1]
-          });
-        }
-      });
-    } catch {
-      apps.snap = [];
-    }
+    const appsList = lines.map(line => {
+      const parts = line.split(/\s+/);
+      return {
+        name: parts[0],
+        version: parts[1],
+        publisher: parts[2] ? parts[2].replace('[', '') : '',
+        description: parts.slice(3).join(' ')
+      };
+    });
 
-    // Apt packages (manual installs)
-    try {
-      const manualOutput = execSync('apt-mark showmanual 2>/dev/null || echo ""', { encoding: 'utf-8' });
-      const manualPkgs = manualOutput.trim().split('\n').filter(Boolean);
-
-      // Obtém info detalhada via dpkg-query
-      apps.apt = manualPkgs.map(pkg => {
-        try {
-          const info = execSync(`dpkg-query -W -f '${'${'}Package-Depends${'};${'}${'}Version${'}\n' ${pkg} 2>/dev/null`, { encoding: 'utf-8' });
-          const parts = info.trim().split(' ');
-          return {
-            name: pkg,
-            version: parts[1] || 'unknown'
-          };
-        } catch {
-          return { name: pkg, version: 'unknown' };
-        }
-      });
-    } catch {
-      apps.apt = [];
-    }
-
-    res.json(apps);
+    res.json(appsList);
   } catch (err) {
-    res.json({ error: err.message, snap: [], apt: [] });
+    res.status(500).json({ error: err.message });
   }
 });
 
 /**
- * POST /api/app/remove — Remove pacote (snap ou apt)
+ * POST /api/apps/remove — Remove snap package
  */
-router.post('/api/app/remove', async (req, res) => {
+router.post('/api/apps/remove', (req, res) => {
   try {
-    const { name, type } = req.body;
+    const { name } = req.body;
 
-    if (!name || !type) {
-      return res.status(400).json({ error: 'name e type são obrigatórios' });
+    if (!name) {
+      return res.status(400).json({ error: 'Nome do package é obrigatório' });
     }
 
-    // Verifica se é pacote crítico
-    if (criticalPkgs.some(pkg => name.includes(pkg))) {
-      return res.json({
-        error: `Pacote "${name}" é crítico e não pode ser removido`,
-        success: false,
-        critical: true
-      });
-    }
-
-    if (type === 'snap') {
-      try {
-        execSync(`snap remove ${name} 2>/dev/null || true`);
-        res.json({ success: true, message: `Snap "${name}" removido` });
-      } catch (err) {
-        res.json({ error: err.message, success: false });
-      }
-    } else if (type === 'apt') {
-      try {
-        execSync(`apt-get remove -y ${name} 2>/dev/null || true`);
-        res.json({ success: true, message: `Apt "${name}" removido` });
-      } catch (err) {
-        res.json({ error: err.message, success: false });
-      }
-    } else {
-      return res.status(400).json({ error: 'type deve ser snap ou apt' });
-    }
+    execSync(`snap remove ${name} 2>/dev/null || true`);
+    res.json({ success: true, message: `Package ${name} removido` });
   } catch (err) {
-    res.json({ error: err.message, success: false });
+    res.status(500).json({ error: err.message });
   }
 });
 
-module.exports = router;
+module.exports = {
+  register(app) {
+    app.use('/api/apps', router);
+    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
+    app.plugins.registerPlugin({
+      name: 'apps',
+      version: '1.0.0',
+      description: 'Gerenciamento de aplicações snap',
+      routes: [
+        'GET /api/apps',
+        'POST /api/apps/remove'
+      ]
+    });
+  },
+  router
+};
