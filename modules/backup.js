@@ -574,26 +574,6 @@ function execSyncSafe(cmd) {
 module.exports = {
   register(app) {
     app.use('/api/backup', router);
-    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
-    app.plugins.registerPlugin({
-      name: 'backup',
-      version: '1.0.0',
-      description: 'Gerenciamento de backups',
-      routes: [
-        'GET /api/backup/list',
-        'GET /api/backup/destinations',
-        'GET /api/backup/status',
-        'GET /api/backup/status/:name',
-        'POST /api/backup/start',
-        'POST /api/backup/cancel',
-        'GET /api/backup/download/:name',
-        'DELETE /api/backup/delete',
-        'GET /api/backup/schedule',
-        'POST /api/backup/schedule',
-        'POST /api/backup/schedule/:id/toggle',
-        'DELETE /api/backup/schedule/:id'
-      ]
-    });
   },
   router
 };

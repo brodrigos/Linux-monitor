@@ -96,16 +96,6 @@ router.get('/api/stream', async (req, res) => {
 module.exports = {
   register(app) {
     app.use('/api/status', router);
-    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
-    app.plugins.registerPlugin({
-      name: 'status',
-      version: '1.0.0',
-      description: 'Métricas do sistema em tempo real',
-      routes: [
-        'GET /api/status/status',
-        'GET /api/status/stream'
-      ]
-    });
   },
   router
 };

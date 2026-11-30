@@ -48,16 +48,6 @@ router.post('/api/apps/remove', (req, res) => {
 module.exports = {
   register(app) {
     app.use('/api/apps', router);
-    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
-    app.plugins.registerPlugin({
-      name: 'apps',
-      version: '1.0.0',
-      description: 'Gerenciamento de aplicações snap',
-      routes: [
-        'GET /api/apps',
-        'POST /api/apps/remove'
-      ]
-    });
   },
   router
 };

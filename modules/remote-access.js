@@ -17,15 +17,6 @@ router.get('/api/ssh', (req, res) => {
 module.exports = {
   register(app) {
     app.use('/api/ssh', router);
-    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
-    app.plugins.registerPlugin({
-      name: 'remote-access',
-      version: '1.0.0',
-      description: 'Acesso remoto via SSH',
-      routes: [
-        'GET /api/ssh'
-      ]
-    });
   },
   router
 };

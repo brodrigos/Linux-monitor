@@ -37,16 +37,6 @@ router.post('/api/memory/clear-cache', async (req, res) => {
 module.exports = {
   register(app) {
     app.use('/api/memory', router);
-    if (!app.plugins) app.plugins = new (require('./plugin-manager')).default(app);
-    app.plugins.registerPlugin({
-      name: 'memory',
-      version: '1.0.0',
-      description: 'Gerenciamento de memória',
-      routes: [
-        'GET /api/memory',
-        'POST /api/memory/clear-cache'
-      ]
-    });
   },
   router
 };

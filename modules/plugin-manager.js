@@ -47,6 +47,13 @@ class PluginManager {
   getPlugin(name) {
     return this.plugins.get(name) || null;
   }
+
+  registerPlugin(metadata) {
+    this.plugins.set(metadata.name, {
+      ...metadata,
+      module: metadata.module || null
+    });
+  }
 }
 
 router.get('/api/plugins', (req, res) => {
