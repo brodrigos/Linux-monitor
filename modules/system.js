@@ -83,11 +83,15 @@ router.post('/api/service/action', (req, res) => {
 
 /**
  * GET /api/processes — Lista processos com CPU e memória
+ * Fixed: si.processes() returns an object in systeminformation v5+, not an array.
+ * The object has { cpu: [...], memRightNow: [...], pids: {...} }
  */
 router.get('/api/processes', async (req, res) => {
   try {
-    const processes = await si.processes();
-    // Ordena por CPU desc
+    const processesObj = await si.processes();
+    // si.processes() returns { all, running, blocked, sleeping, unknown, list } in v5.33.19
+    // Process list is in .list, not .cpu
+    const processes = Array.isArray(processesObj) ? processesObj : (processesObj.list || []);
     res.json(processes.sort((a, b) => b.cpu - a.cpu));
   } catch (err) {
     res.json({ error: err.message, processes: [] });

@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (moduleId === 'remote-access-module') {
         loadRemoteAccessStatus();
       }
+    }
   };
 
   // Formatting helpers
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Update UI with metrics data
   function updateDashboard(data) {
-    if (!data || !data.success) return;
+    if (!data) return;
 
     // Header badges
     document.getElementById('hostname-val').textContent = data.os.hostname || 'Linux Server';
