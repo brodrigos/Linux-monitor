@@ -5,7 +5,7 @@ const router = express.Router();
 /**
  * GET /api/status — Retorna métricas do sistema
  */
-router.get('/api/status', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const [osInfo, mem, fsSize, cpu, time] = await Promise.all([
       si.osInfo(),
@@ -56,7 +56,7 @@ router.get('/api/status', async (req, res) => {
 /**
  * GET /api/stream — Server-Sent Events para métricas em tempo real
  */
-router.get('/api/stream', async (req, res) => {
+router.get('/stream', async (req, res) => {
   res.set('Content-Type', 'text/event-stream');
   res.set('Cache-Control', 'no-cache');
   res.set('Connection', 'keep-alive');

@@ -6,7 +6,7 @@ const router = express.Router();
 /**
  * GET /api/services — Lista serviços systemd
  */
-router.get('/api/services', (req, res) => {
+router.get('/services', (req, res) => {
   try {
     const services = [];
 
@@ -57,7 +57,7 @@ router.get('/api/services', (req, res) => {
 /**
  * POST /api/service/action — Inicia, para ou reinicia serviço
  */
-router.post('/api/service/action', (req, res) => {
+router.post('/service/action', (req, res) => {
   try {
     const { action, service } = req.body;
 
@@ -86,7 +86,7 @@ router.post('/api/service/action', (req, res) => {
  * Fixed: si.processes() returns an object in systeminformation v5+, not an array.
  * The object has { cpu: [...], memRightNow: [...], pids: {...} }
  */
-router.get('/api/processes', async (req, res) => {
+router.get('/processes', async (req, res) => {
   try {
     const processesObj = await si.processes();
     // si.processes() returns { all, running, blocked, sleeping, unknown, list } in v5.33.19
@@ -101,7 +101,7 @@ router.get('/api/processes', async (req, res) => {
 /**
  * POST /api/process/action — Mata processo
  */
-router.post('/api/process/action', (req, res) => {
+router.post('/process/action', (req, res) => {
   try {
     const { pid, signal = 15 } = req.body;
 

@@ -7,7 +7,7 @@ const router = express.Router();
 /**
  * GET /api/dir-scan — Escaneia diretório com tamanhos
  */
-router.get('/api/dir-scan', (req, res) => {
+router.get('/dir-scan', (req, res) => {
   try {
     const { path: scanPath = '/' } = req.query;
 
@@ -77,7 +77,7 @@ router.get('/api/dir-scan', (req, res) => {
 /**
  * GET /api/disk-suggestions — Sugestões de limpeza
  */
-router.get('/api/disk-suggestions', (req, res) => {
+router.get('/disk-suggestions', (req, res) => {
   try {
     const suggestions = {};
 
@@ -141,7 +141,7 @@ router.get('/api/disk-suggestions', (req, res) => {
 /**
  * POST /api/disk-cleanup — Executa limpeza
  */
-router.post('/api/disk-cleanup', async (req, res) => {
+router.post('/disk-cleanup', async (req, res) => {
   try {
     const { target } = req.body;
 

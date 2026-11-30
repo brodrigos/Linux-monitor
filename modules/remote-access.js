@@ -7,7 +7,7 @@ const router = express.Router();
  * Este módulo exporta apenas o router para o plugin-manager
  */
 
-router.get('/api/ssh', (req, res) => {
+router.get('/', (req, res) => {
   res.json({
     message: 'WebSocket SSH handler',
     description: 'Use ws://<host>:3032/ssh para conexão WebSocket SSH'

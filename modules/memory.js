@@ -6,7 +6,7 @@ const router = express.Router();
 /**
  * GET /api/memory — Retorna informações de memória
  */
-router.get('/api/memory', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const mem = await si.mem();
     res.json({
@@ -24,7 +24,7 @@ router.get('/api/memory', async (req, res) => {
 /**
  * POST /api/memory/clear-cache — Limpa cache do kernel
  */
-router.post('/api/memory/clear-cache', async (req, res) => {
+router.post('/clear-cache', async (req, res) => {
   try {
     execSync('sync');
     execSync('echo 3 | sudo tee /proc/sys/vm/drop_caches');

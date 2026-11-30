@@ -6,7 +6,7 @@ const router = express.Router();
 /**
  * GET /api/apps — Lista aplicações instaladas (snap)
  */
-router.get('/api/apps', (req, res) => {
+router.get('/', (req, res) => {
   try {
     const apps = execSync('snap list 2>/dev/null || echo ""', { encoding: 'utf-8' });
     const lines = apps.trim().split('\n').filter(Boolean).slice(1); // Remove header
@@ -30,7 +30,7 @@ router.get('/api/apps', (req, res) => {
 /**
  * POST /api/apps/remove — Remove snap package
  */
-router.post('/api/apps/remove', (req, res) => {
+router.post('/remove', (req, res) => {
   try {
     const { name } = req.body;
 
