@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build / deployment artifacts
+*.bak*
+*.bak-restored
+*.tmp
+*.swp
+*~
+
+# Backup data
+backups/
+backup-schedule.json
+network-drives.json
+.cred/
+
+# Deployment scripts (not needed in repo)
+deploy.js
+deploy.ps1
+deploy.sh
+deploy-server.sh
+manual-deploy.js
+check-server.js
+install.sh
+ecosystem.config.js
+DEPLOY-README.md
+memos-client.mjs
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local

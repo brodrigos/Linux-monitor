@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const http = require('http');
 const { Server } = require('socket.io');
+const { spawn } = require('child_process');
 const PluginManager = require('./modules/plugin-manager');
 
 const app = express();
@@ -16,7 +17,7 @@ app.use(express.json());
 app.use(express.static('public'));
 
 // Plugin manager
-app.plugins = new PluginManager(app);
+PluginManager.register(app);
 
 // Auto-discover plugins
 app.plugins.discoverAndRegister(__dirname + '/modules');
