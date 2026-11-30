@@ -48,7 +48,8 @@ router.get('/services', (req, res) => {
       }
     });
 
-    // Usa systeminformation como fallback
+    // Retorna os serviços
+    res.json({ services: Object.values(serviceDetails) });
   } catch (err) {
     res.json({ error: err.message, services: [] });
   }
