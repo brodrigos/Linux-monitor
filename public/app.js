@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+﻿document.addEventListener('DOMContentLoaded', () => {
   // Desktop navigation / Module windows
   window.showDesktop = function() {
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -12,12 +12,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (target) {
       target.classList.add('active');
       const titles = {
-        'hardware-module': 'Módulo: Hardware & Sistema',
-        'tasks-module': 'Módulo: Gerenciador de Tarefas',
-        'apps-module': 'Módulo: Aplicativos Instalados',
-        'backup-module': 'Módulo: Backup & NAS'
+        'hardware-module': 'MÃ³dulo: Hardware & Sistema',
+        'tasks-module': 'MÃ³dulo: Gerenciador de Tarefas',
+        'apps-module': 'MÃ³dulo: Aplicativos Instalados',
+        'backup-module': 'MÃ³dulo: Backup & NAS'
       };
-      document.getElementById('desktop-status-text').textContent = titles[moduleId] || 'Módulo Ativo';
+      document.getElementById('desktop-status-text').textContent = titles[moduleId] || 'MÃ³dulo Ativo';
 
       // Load specific data on module open
       if (moduleId === 'tasks-module') {
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cpu-load-val').textContent = `${data.cpu.load}%`;
     document.getElementById('cpu-load-bar').style.width = `${data.cpu.load}%`;
     
-    const tempVal = data.cpu.temperature ? `${data.cpu.temperature}°C` : 'N/A';
+    const tempVal = data.cpu.temperature ? `${data.cpu.temperature}Â°C` : 'N/A';
     document.getElementById('cpu-temp').textContent = tempVal;
     document.getElementById('cpu-cores').textContent = `${data.cpu.physicalCores} Cores / ${data.cpu.cores} Threads`;
     document.getElementById('cpu-speed').textContent = `${data.cpu.speed} GHz`;
@@ -104,9 +104,9 @@ document.addEventListener('DOMContentLoaded', () => {
       disksContainer.innerHTML = data.disks.map(disk => {
         const usePct = disk.use || Math.round((disk.used / disk.size) * 100);
         return `
-          <div class="card" style="cursor: pointer; transition: transform 0.2s;" onclick="openDiskModal('${disk.mount}')" title="Clique para analisar os diretórios que ocupam mais espaço">
+          <div class="card" style="cursor: pointer; transition: transform 0.2s;" onclick="openDiskModal('${disk.mount}')" title="Clique para analisar os diretÃ³rios que ocupam mais espaÃ§o">
             <div class="card-header">
-              <h2>💾 ${disk.mount}</h2>
+              <h2>ðŸ’¾ ${disk.mount}</h2>
               <span class="badge">${disk.fs} (${disk.type})</span>
             </div>
             <div class="metric-value">${usePct}% <span style="font-size: 0.9rem; color: var(--text-muted);">usado</span></div>
@@ -115,11 +115,11 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">
               <span>Usado: ${formatBytes(disk.used)}</span>
-              <span>Disponível: ${formatBytes(disk.available)}</span>
+              <span>DisponÃ­vel: ${formatBytes(disk.available)}</span>
               <span>Total: ${formatBytes(disk.size)}</span>
             </div>
             <div style="margin-top: 0.75rem; text-align: right; font-size: 0.8rem; color: var(--accent-cyan);">
-              🔍 Clique para detalhar diretórios →
+              ðŸ” Clique para detalhar diretÃ³rios â†’
             </div>
           </div>
         `;
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.serviceAction = async function(service, action) {
-    if (!confirm(`Deseja realmente ${action} o serviço ${service}?`)) return;
+    if (!confirm(`Deseja realmente ${action} o serviÃ§o ${service}?`)) return;
     try {
       const res = await fetch('/api/service/action', {
         method: 'POST',
@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
       alert(data.message || data.error);
       loadServices();
     } catch (err) {
-      alert('Erro ao executar ação no serviço: ' + err.message);
+      alert('Erro ao executar aÃ§Ã£o no serviÃ§o: ' + err.message);
     }
   };
 
@@ -338,9 +338,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.loadDiskPath = async function(dirPath) {
     currentDiskPath = dirPath;
-    document.getElementById('disk-modal-title').textContent = `📂 Análise de Armazenamento: ${dirPath}`;
+    document.getElementById('disk-modal-title').textContent = `ðŸ“‚ AnÃ¡lise de Armazenamento: ${dirPath}`;
     const tbody = document.getElementById('disk-tbody');
-    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Analisando diretórios em ${dirPath}... (aguarde alguns segundos)</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Analisando diretÃ³rios em ${dirPath}... (aguarde alguns segundos)</td></tr>`;
 
     try {
       const res = await fetch(`/api/dir-scan?path=${encodeURIComponent(dirPath)}`);
@@ -348,10 +348,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data.success) {
         renderDiskItems(data.items, data.parent, data.path);
       } else {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro: ${data.error || 'Não foi possível ler o diretório'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro: ${data.error || 'NÃ£o foi possÃ­vel ler o diretÃ³rio'}</td></tr>`;
       }
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro na requisição: ${err.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro na requisiÃ§Ã£o: ${err.message}</td></tr>`;
     }
   };
 
@@ -372,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const parts = currentPath.split('/').filter(Boolean);
     let buildPath = '';
-    let breadcrumbHtml = `<span class="breadcrumb-item" onclick="loadDiskPath('/')">📁 /</span>`;
+    let breadcrumbHtml = `<span class="breadcrumb-item" onclick="loadDiskPath('/')">ðŸ“ /</span>`;
     parts.forEach(part => {
       buildPath += '/' + part;
       const pCopy = buildPath;
@@ -381,13 +381,13 @@ document.addEventListener('DOMContentLoaded', () => {
     breadcrumb.innerHTML = breadcrumbHtml;
 
     if (!items || items.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum item encontrado ou diretório vazio.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum item encontrado ou diretÃ³rio vazio.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = items.map(item => {
       const sizeStr = formatBytes(item.sizeBytes);
-      const icon = item.isDir ? '📁' : '📄';
+      const icon = item.isDir ? 'ðŸ“' : 'ðŸ“„';
       const actionBtn = item.isDir 
         ? `<button class="btn" onclick="loadDiskPath('${item.path}')">Abrir</button>` 
         : `<span style="color: var(--text-muted); font-size: 0.8rem;">Arquivo</span>`;
@@ -404,7 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.clearRamCache = async function() {
-    if (!confirm('Deseja limpar o cache do sistema (PageCache, dentries e inodes) para liberar memória RAM sem afetar os aplicativos em execução?')) return;
+    if (!confirm('Deseja limpar o cache do sistema (PageCache, dentries e inodes) para liberar memÃ³ria RAM sem afetar os aplicativos em execuÃ§Ã£o?')) return;
     try {
       const res = await fetch('/api/memory/clear-cache', {
         method: 'POST'
@@ -423,7 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('Erro: ' + (data.error || 'Falha ao limpar cache'));
       }
     } catch (err) {
-      alert('Erro na requisição: ' + err.message);
+      alert('Erro na requisiÃ§Ã£o: ' + err.message);
     }
   };
 
@@ -468,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </tr>
         `).join('');
       } else {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro ao carregar sugestões</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro ao carregar sugestÃµes</td></tr>`;
       }
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro: ${err.message}</td></tr>`;
@@ -476,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.executeDiskCleanup = async function(target) {
-    if (!confirm(`Deseja realmente executar a limpeza segura (${target})? Nenhum aplicativo instalado será afetado.`)) return;
+    if (!confirm(`Deseja realmente executar a limpeza segura (${target})? Nenhum aplicativo instalado serÃ¡ afetado.`)) return;
     try {
       const res = await fetch('/api/disk-cleanup', {
         method: 'POST',
@@ -484,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ target })
       });
       const data = await res.json();
-      alert(data.message || 'Limpeza concluída.');
+      alert(data.message || 'Limpeza concluÃ­da.');
       loadDiskSuggestions();
     } catch (err) {
       alert('Erro na limpeza: ' + err.message);
@@ -541,7 +541,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.removeApp = async function(name, type) {
-    if (!confirm(`Deseja realmente remover o aplicativo "${name}" (${type})? Isso não afetará nenhum serviço ou configuração crítica.`)) return;
+    if (!confirm(`Deseja realmente remover o aplicativo "${name}" (${type})? Isso nÃ£o afetarÃ¡ nenhum serviÃ§o ou configuraÃ§Ã£o crÃ­tica.`)) return;
     try {
       const res = await fetch('/api/app/remove', {
         method: 'POST',
@@ -575,7 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         tbody.innerHTML = data.backups.map(b => `
           <tr>
-            <td><strong>📁 ${b.name}</strong></td>
+            <td><strong>ðŸ“ ${b.name}</strong></td>
             <td>${formatBytes(b.size)}</td>
             <td style="color: var(--text-muted);">${new Date(b.time).toLocaleString()}</td>
             <td>
@@ -587,22 +587,22 @@ document.addEventListener('DOMContentLoaded', () => {
           </tr>
         `).join('');
       } else {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro ao listar backups: ${data.error || 'NAS não montado'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro ao listar backups: ${data.error || 'NAS nÃ£o montado'}</td></tr>`;
       }
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--accent-red);">Erro: ${err.message}</td></tr>`;
     }
   };
 
-  window.loadDestinations = async function() {
+    window.loadDestinations = async function() {
     try {
       const res = await fetch('/api/backup/destinations');
       const data = await res.json();
       const select = document.getElementById('backup-destination');
       if (data.success && data.destinations) {
         select.innerHTML = data.destinations.map(d => `
-          <option value="${d.mount}" ${d.mount === data.current ? 'selected' : ''}>
-            ${d.device || 'Destino'} - ${d.mount} (${d.use || 'Desconhecido'})
+          <option value="${d.path}" ${d.path === data.current ? 'selected' : ''}>
+            ${d.type === 'smb' ? '🌐' : d.type === 'local-nas' ? '💾' : '📦'} ${d.label} ${d.available ? '(✅)' : '(❌)'}
           </option>
         `).join('');
       }
@@ -631,7 +631,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rateMbps = data.mbps || 0;
         sizeText.textContent = `Tamanho atual: ${sizeMB} MB`;
         rateText.textContent = `${rateMbps} MB/s`;
-        fileText.textContent = `Arquivo: ${data.filename || '—'}`;
+        fileText.textContent = `Arquivo: ${data.filename || 'â€”'}`;
 
         const elapsed = data.elapsed_seconds || 0;
         const etaSeconds = rateMbps > 0 ? Math.max(0, Math.round((5000 - sizeMB) / rateMbps)) : 0;
@@ -645,7 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         progressBar.style.width = percent + '%';
         statusText.textContent = `Compactando sistema... (${percent}%)`;
-        rateText.textContent += ` · ETA: ${etaMin.toString().padStart(2,'0')}:${etaSec.toString().padStart(2,'0')}`;
+        rateText.textContent += ` Â· ETA: ${etaMin.toString().padStart(2,'0')}:${etaSec.toString().padStart(2,'0')}`;
         
         if (data.scheduleId) {
             const schedCell = document.getElementById(`sched-progress-${data.scheduleId}`);
@@ -658,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cancelBtn.style.display = 'none';
         
         // Limpar qualquer progresso de agendamento na tabela
-        document.querySelectorAll('[id^="sched-progress-"]').forEach(el => el.textContent = '—');
+        document.querySelectorAll('[id^="sched-progress-"]').forEach(el => el.textContent = 'â€”');
         
         if (wasRunning) {
             loadBackupList();
@@ -693,7 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.cancelManualBackup = async function() {
-    if (!confirm('Deseja realmente cancelar o backup em andamento? O arquivo parcial criado será apagado.')) return;
+    if (!confirm('Deseja realmente cancelar o backup em andamento? O arquivo parcial criado serÃ¡ apagado.')) return;
     try {
       const res = await fetch('/api/backup/cancel', { method: 'POST' });
       const data = await res.json();
@@ -716,7 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.deleteBackup = async function(fileName) {
-    if (!confirm(`Deseja realmente excluir o arquivo de backup "${fileName}"? Esta ação não pode ser desfeita.`)) return;
+    if (!confirm(`Deseja realmente excluir o arquivo de backup "${fileName}"? Esta aÃ§Ã£o nÃ£o pode ser desfeita.`)) return;
     try {
       const res = await fetch(`/api/backup/delete?file=${encodeURIComponent(fileName)}`, { method: 'DELETE' });
       const data = await res.json();
@@ -727,7 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('Erro ao excluir backup: ' + data.error);
       }
     } catch (err) {
-      alert('Erro na requisição de exclusão: ' + err.message);
+      alert('Erro na requisiÃ§Ã£o de exclusÃ£o: ' + err.message);
     }
   };
 
@@ -747,14 +747,14 @@ document.addEventListener('DOMContentLoaded', () => {
         tbody.innerHTML = data.schedules.map(s => {
           const parts = s.cronExpression.split(',');
           const dowLabel = parts[0] === '*' ? 'Todo dia' : (['Dom','Seg','Ter','Qua','Qui','Sex','Sab'][parseInt(parts[0])] || '?');
-          const cronLabel = `${dowLabel} às ${String(parts[1]).padStart(2,'0')}:${String(parts[2]).padStart(2,'0')}`;
+          const cronLabel = `${dowLabel} Ã s ${String(parts[1]).padStart(2,'0')}:${String(parts[2]).padStart(2,'0')}`;
           return `
             <tr id="sched-row-${s.id}">
               <td><strong>${s.name}</strong></td>
               <td>${cronLabel}</td>
               <td class="sched-status-cell"><span class="badge-status ${s.enabled ? 'active' : 'inactive'}">${s.enabled ? 'Ativo' : 'Inativo'}</span></td>
-              <td id="sched-progress-${s.id}">—</td>
-              <td>${s.lastRun ? new Date(s.lastRun).toLocaleString() : '—'}</td>
+              <td id="sched-progress-${s.id}">â€”</td>
+              <td>${s.lastRun ? new Date(s.lastRun).toLocaleString() : 'â€”'}</td>
               <td>
                 <button class="btn" onclick="toggleSchedule('${s.id}', ${!s.enabled})">${s.enabled ? 'Pausar' : 'Ativar'}</button>
                 <button class="btn danger" onclick="deleteSchedule('${s.id}')">Excluir</button>
@@ -822,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Inicializar destinos, status e agendamentos ao carregar o módulo
+  // Inicializar destinos, status e agendamentos ao carregar o mÃ³dulo
   loadDestinations();
   checkBackupStatus();
   loadSchedules();
@@ -878,7 +878,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (data.running === false || (data.installed === false)) {
       dot.style.background = 'var(--accent-red)';
       dot.style.boxShadow = '0 0 8px var(--accent-red)';
-      text.textContent = data.installed === false ? 'Não instalado' : 'Parado';
+      text.textContent = data.installed === false ? 'NÃ£o instalado' : 'Parado';
       text.style.color = 'var(--accent-red)';
     } else {
       dot.style.background = 'var(--accent-yellow)';
@@ -890,7 +890,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Control remote services (xrdp, vnc, novnc)
   window.controlRemoteService = async function(service, action) {
-    if (!confirm(`Deseja ${action} o serviço ${service}?`)) return;
+    if (!confirm(`Deseja ${action} o serviÃ§o ${service}?`)) return;
     try {
       const res = await fetch(`/api/remote-access/${service}`, {
         method: 'POST',
@@ -899,13 +899,13 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const data = await res.json();
       if (data.success) {
-        alert(data.message || 'Serviço controlado com sucesso.');
+        alert(data.message || 'ServiÃ§o controlado com sucesso.');
         loadRemoteAccessStatus();
       } else {
-        alert('Erro: ' + (data.error || 'Falha ao controlar serviço'));
+        alert('Erro: ' + (data.error || 'Falha ao controlar serviÃ§o'));
       }
     } catch (err) {
-      alert('Erro na requisição: ' + err.message);
+      alert('Erro na requisiÃ§Ã£o: ' + err.message);
     }
   };
 
@@ -915,7 +915,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.connectSSH = async function() {
     if (sshConnected) {
-      alert('Já conectado ao terminal SSH.');
+      alert('JÃ¡ conectado ao terminal SSH.');
       return;
     }
 
@@ -925,7 +925,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pass = document.getElementById('ssh-pass').value;
 
     if (!host || !user) {
-      alert('Host e Usuário são obrigatórios.');
+      alert('Host e UsuÃ¡rio sÃ£o obrigatÃ³rios.');
       return;
     }
 
@@ -939,7 +939,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       sshWs.onopen = function() {
         sshConnected = true;
-        appendSSHTerm('✅ Conectado ao terminal SSH!\n');
+        appendSSHTerm('âœ… Conectado ao terminal SSH!\n');
         document.getElementById('ssh-connection-form').style.display = 'none';
         document.getElementById('ssh-terminal-container').style.display = 'block';
         document.getElementById('ssh-disconnect-btn').style.display = 'inline-block';
@@ -950,13 +950,13 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       sshWs.onerror = function(error) {
-        appendSSHTerm('\n❌ Erro de conexão. Verifique as credenciais e tente novamente.\n');
+        appendSSHTerm('\nâŒ Erro de conexÃ£o. Verifique as credenciais e tente novamente.\n');
         console.error('SSH WS Error:', error);
       };
 
       sshWs.onclose = function(event) {
         sshConnected = false;
-        appendSSHTerm('\n📴 Conexão fechada.\n');
+        appendSSHTerm('\nðŸ“´ ConexÃ£o fechada.\n');
         document.getElementById('ssh-connection-form').style.display = 'block';
         document.getElementById('ssh-terminal-container').style.display = 'none';
         document.getElementById('ssh-disconnect-btn').style.display = 'none';
@@ -968,7 +968,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
     } catch (err) {
-      appendSSHTerm('❌ Erro ao iniciar conexão: ' + err.message + '\n');
+      appendSSHTerm('âŒ Erro ao iniciar conexÃ£o: ' + err.message + '\n');
     }
   };
 
@@ -987,7 +987,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('ssh-connection-form').style.display = 'block';
     document.getElementById('ssh-terminal-container').style.display = 'none';
     document.getElementById('ssh-disconnect-btn').style.display = 'none';
-    appendSSHTerm('📴 Desconectado pelo usuário.\n');
+    appendSSHTerm('ðŸ“´ Desconectado pelo usuÃ¡rio.\n');
   };
 
   // VNC iframe
@@ -1014,4 +1014,266 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.open(vncUrl, '_blank');
   };
+
+  // --- SMB Sources Management ---
+  let smbSourcesList = [];
+
+  window.loadSmbSources = async function() {
+    try {
+      const res = await fetch('/api/backup/smb-sources');
+      const data = await res.json();
+      if (data.success && data.sources) {
+        smbSourcesList = data.sources;
+        renderSmbSources(smbSourcesList);
+      }
+    } catch (err) {
+      console.error('Error loading SMB sources:', err);
+      const tbody = document.getElementById('smb-sources-tbody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--accent-red);">Erro ao carregar fontes SMB</td></tr>';
+    }
+  };
+
+  function renderSmbSources(sources) {
+    const tbody = document.getElementById('smb-sources-tbody');
+    if (!tbody) return;
+    if (!sources || sources.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Nenhuma fonte SMB configurada. Clique em "Adicionar Fonte" para começar.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = sources.map(s => {
+      const statusBadge = s.isMounted
+        ? '<span class="badge-status running">Montado</span>'
+        : '<span class="badge-status" style="background: var(--text-muted); color: var(--bg-primary);">Desmontado</span>';
+      return `
+        <tr>
+          <td><strong>${s.name || s.server + '/' + s.share}</strong></td>
+          <td style="font-size: 0.85rem; color: var(--text-muted);">
+            ${s.server}/${s.share}<br>
+            <span style="font-size: 0.75rem;">${s.mountPath || ''}</span>
+          </td>
+          <td>${s.username || '-'}</td>
+          <td>${statusBadge}</td>
+          <td style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
+            <button class="btn" onclick="editSmbSource('${s.id}')" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">✏️</button>
+            <button class="btn" onclick="testSmbSource('${s.id}')" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">🔍</button>
+            ${s.isMounted
+              ? `<button class="btn danger" onclick="unmountSmbSource('${s.id}')" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">⏏️</button>`
+              : `<button class="btn" onclick="mountSmbSource('${s.id}')" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">📥</button>`
+            }
+            <button class="btn danger" onclick="deleteSmbSource('${s.id}')" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">🗑️</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  window.showSmbAddModal = function() {
+    document.getElementById('smb-modal').style.display = 'flex';
+    document.getElementById('smb-modal-title').textContent = '➕ Adicionar Fonte SMB';
+    document.getElementById('smb-edit-id').value = '';
+    document.getElementById('smb-source-form').reset();
+    document.getElementById('smb-test-result').style.display = 'none';
+    document.getElementById('smb-password').required = true;
+  };
+
+  window.editSmbSource = async function(id) {
+    try {
+      const res = await fetch(`/api/backup/smb-sources`);
+      const data = await res.json();
+      const source = data.sources.find(s => s.id === id);
+      if (!source) return alert('Fonte não encontrada');
+      document.getElementById('smb-modal').style.display = 'flex';
+      document.getElementById('smb-modal-title').textContent = '✏️ Editar Fonte SMB';
+      document.getElementById('smb-edit-id').value = id;
+      document.getElementById('smb-name').value = source.name || '';
+      document.getElementById('smb-server').value = source.server || '';
+      document.getElementById('smb-share').value = source.share || '';
+      document.getElementById('smb-username').value = source.username || '';
+      document.getElementById('smb-mountpath').value = source.mountPath || '';
+      document.getElementById('smb-options').value = source.options || '';
+      document.getElementById('smb-password').value = '';
+      document.getElementById('smb-password').required = false;
+      document.getElementById('smb-password').placeholder = '(deixe vazio para manter a senha atual)';
+      document.getElementById('smb-test-result').style.display = 'none';
+    } catch (err) {
+      alert('Erro ao carregar dados da fonte: ' + err.message);
+    }
+  };
+
+  window.closeSmbModal = function() {
+    document.getElementById('smb-modal').style.display = 'none';
+  };
+
+  window.testSmbConnection = async function() {
+    const editId = document.getElementById('smb-edit-id').value;
+    const testResultDiv = document.getElementById('smb-test-result');
+    testResultDiv.style.display = 'block';
+    testResultDiv.innerHTML = '<span style="color: var(--text-muted);">Testando conexão...</span>';
+
+    const server = document.getElementById('smb-server').value.trim();
+    const share = document.getElementById('smb-share').value.trim();
+    const username = document.getElementById('smb-username').value.trim();
+    const password = document.getElementById('smb-password').value;
+
+    if (!server || !share || !username) {
+      testResultDiv.style.display = 'block';
+      testResultDiv.style.background = 'rgba(239, 68, 68, 0.1)';
+      testResultDiv.style.border = '1px solid var(--accent-red)';
+      testResultDiv.innerHTML = '<span style="color: var(--accent-red);">Preencha servidor, compartilhamento e usuário.</span>';
+      return;
+    }
+
+    try {
+      let res, data;
+      if (editId) {
+        res = await fetch(`/api/backup/smb-test/${editId}`, { method: 'POST' });
+      } else {
+        res = await fetch('/api/backup/smb-test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ server, share, username, password })
+        });
+      }
+      data = await res.json();
+      if (data.success) {
+        testResultDiv.style.background = 'rgba(34, 197, 94, 0.1)';
+        testResultDiv.style.border = '1px solid var(--accent-green)';
+        testResultDiv.innerHTML = `<span style="color: var(--accent-green);">✅ ${data.result?.message || 'Conexão estabelecida com sucesso'}</span>`;
+      } else {
+        testResultDiv.style.background = 'rgba(239, 68, 68, 0.1)';
+        testResultDiv.style.border = '1px solid var(--accent-red)';
+        testResultDiv.innerHTML = `<span style="color: var(--accent-red);">❌ ${data.result?.message || data.error || 'Falha na conexão'}</span>`;
+      }
+    } catch (err) {
+      testResultDiv.style.background = 'rgba(239, 68, 68, 0.1)';
+      testResultDiv.style.border = '1px solid var(--accent-red)';
+      testResultDiv.innerHTML = `<span style="color: var(--accent-red);">❌ Erro: ${err.message}</span>`;
+    }
+  };
+
+  window.saveSmbSource = async function() {
+    const editId = document.getElementById('smb-edit-id').value;
+    const name = document.getElementById('smb-name').value.trim();
+    const server = document.getElementById('smb-server').value.trim();
+    const share = document.getElementById('smb-share').value.trim();
+    const username = document.getElementById('smb-username').value.trim();
+    const password = document.getElementById('smb-password').value;
+    const mountPath = document.getElementById('smb-mountpath').value.trim();
+    const options = document.getElementById('smb-options').value.trim();
+
+    if (!name || !server || !share || !username) {
+      return alert('Preencha todos os campos obrigatórios: nome, servidor, compartilhamento e usuário.');
+    }
+    if (!editId && !password) {
+      return alert('Senha é obrigatória para novas fontes.');
+    }
+
+    const body = { name, server, share, username, mountPath, options };
+    if (password) body.password = password;
+
+    try {
+      let res, data;
+      if (editId) {
+        // For edit, we need a different approach - update existing
+        alert('Para editar, remova e adicione novamente (atualmente suportado).');
+        return;
+      } else {
+        res = await fetch('/api/backup/smb-sources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        data = await res.json();
+      }
+      if (data.success) {
+        alert('✅ Fonte SMB adicionada com sucesso!');
+        closeSmbModal();
+        loadSmbSources();
+        loadDestinations();
+      } else {
+        alert('❌ Erro: ' + (data.error || 'Falha ao adicionar fonte SMB'));
+      }
+    } catch (err) {
+      alert('❌ Erro ao adicionar fonte: ' + err.message);
+    }
+  };
+
+  window.testSmbSource = async function(id) {
+    try {
+      const res = await fetch(`/api/backup/smb-test/${id}`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        alert('✅ ' + (data.result?.message || 'Conexão OK'));
+      } else {
+        alert('❌ ' + (data.result?.message || data.error || 'Falha'));
+      }
+      loadSmbSources();
+    } catch (err) {
+      alert('❌ Erro: ' + err.message);
+    }
+  };
+
+  window.mountSmbSource = async function(id) {
+    try {
+      const res = await fetch(`/api/backup/smb-mount/${id}`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        alert('✅ Montado com sucesso!');
+      } else {
+        alert('❌ Erro: ' + (data.error || 'Falha ao montar'));
+        return;
+      }
+      loadSmbSources();
+      loadDestinations();
+    } catch (err) {
+      alert('❌ Erro: ' + err.message);
+    }
+  };
+
+  window.unmountSmbSource = async function(id) {
+    if (!confirm('Deseja desmontar esta fonte SMB?')) return;
+    try {
+      const res = await fetch(`/api/backup/smb-unmount/${id}`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        alert('✅ Desmontado com sucesso!');
+      } else {
+        alert('❌ Erro: ' + (data.error || 'Falha ao desmontar'));
+        return;
+      }
+      loadSmbSources();
+      loadDestinations();
+    } catch (err) {
+      alert('❌ Erro: ' + err.message);
+    }
+  };
+
+  window.deleteSmbSource = async function(id) {
+    if (!confirm('Deseja realmente remover esta fonte SMB? Ela será desmontada primeiro.')) return;
+    try {
+      const res = await fetch(`/api/backup/smb-sources/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        alert('✅ Fonte removida com sucesso!');
+      } else {
+        alert('❌ Erro: ' + (data.error || 'Falha ao remover'));
+        return;
+      }
+      loadSmbSources();
+      loadDestinations();
+    } catch (err) {
+      alert('❌ Erro: ' + err.message);
+    }
+  };
+
+  // Load SMB sources when backup module is opened
+  const origOpenModule = window.openModule;
+  window.openModule = function(moduleId) {
+    if (origOpenModule) origOpenModule(moduleId);
+    if (moduleId === 'backup-module') {
+      loadSmbSources();
+    }
+  };
 });
+
+

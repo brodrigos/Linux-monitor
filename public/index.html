@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -10,14 +10,14 @@
   <!-- Top System Bar -->
   <header class="sys-topbar">
     <div class="logo-area" style="cursor: pointer;" onclick="showDesktop()">
-      <div class="logo-icon">🐧</div>
+      <div class="logo-icon">ðŸ§</div>
       <div class="logo-title">
         <h1>Linux-monitor</h1>
         <span id="desktop-status-text">Desktop Principal</span>
       </div>
     </div>
     <div class="server-badges">
-      <button class="btn" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);" onclick="showDesktop()">🏠 Desktop</button>
+      <button class="btn" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);" onclick="showDesktop()">ðŸ  Desktop</button>
       <div class="badge">
         <span class="dot"></span>
         <span id="hostname-val">Conectando...</span>
@@ -33,42 +33,42 @@
     <!-- DESKTOP VIEW (GRID OF ICONS) -->
     <div id="desktop-view" class="view-section active">
       <div class="desktop-welcome">
-        <h2>Área de Trabalho do Sistema</h2>
-        <p>Selecione um módulo abaixo para gerenciar os recursos, serviços, backups e aplicativos do servidor.</p>
+        <h2>Ãrea de Trabalho do Sistema</h2>
+        <p>Selecione um mÃ³dulo abaixo para gerenciar os recursos, serviÃ§os, backups e aplicativos do servidor.</p>
       </div>
       
       <div class="desktop-grid">
         <!-- Icon 1: Hardware -->
         <div class="desktop-icon" onclick="openModule('hardware-module')">
-          <div class="icon-symbol">📊</div>
+          <div class="icon-symbol">ðŸ“Š</div>
           <div class="icon-label">Hardware & Sistema</div>
           <div class="icon-desc">CPU, RAM, Discos e Limpeza</div>
         </div>
 
         <!-- Icon 2: Task Manager -->
         <div class="desktop-icon" onclick="openModule('tasks-module')">
-          <div class="icon-symbol">⚙️</div>
+          <div class="icon-symbol">âš™ï¸</div>
           <div class="icon-label">Gerenciador de Tarefas</div>
-          <div class="icon-desc">Serviços Systemd & Processos</div>
+          <div class="icon-desc">ServiÃ§os Systemd & Processos</div>
         </div>
 
         <!-- Icon 3: Apps Manager -->
         <div class="desktop-icon" onclick="openModule('apps-module')">
-          <div class="icon-symbol">📦</div>
+          <div class="icon-symbol">ðŸ“¦</div>
           <div class="icon-label">Aplicativos Instalados</div>
           <div class="icon-desc">Pacotes Snap & APT</div>
         </div>
 
         <!-- Icon 4: Backup & NAS -->
         <div class="desktop-icon" onclick="openModule('backup-module')">
-          <div class="icon-symbol">💾</div>
+          <div class="icon-symbol">ðŸ’¾</div>
           <div class="icon-label">Backup & NAS</div>
           <div class="icon-desc">Imagem de Disco & Agendamentos</div>
         </div>
 
         <!-- Icon 5: Acesso Remoto -->
         <div class="desktop-icon" onclick="openModule('remote-access-module')">
-          <div class="icon-symbol">🌐</div>
+          <div class="icon-symbol">ðŸŒ</div>
           <div class="icon-label">Acesso Remoto</div>
           <div class="icon-desc">Terminal SSH & VNC noVNC</div>
         </div>
@@ -78,16 +78,16 @@
     <!-- MODULE 1: HARDWARE -->
     <div id="hardware-module" class="view-section module-window">
       <div class="module-header-bar">
-        <h2>📊 Visão Geral do Hardware & Armazenamento</h2>
-        <button class="btn danger" onclick="showDesktop()">✕ Fechar / Voltar ao Desktop</button>
+        <h2>ðŸ“Š VisÃ£o Geral do Hardware & Armazenamento</h2>
+        <button class="btn danger" onclick="showDesktop()">âœ• Fechar / Voltar ao Desktop</button>
       </div>
       <div class="module-body">
         <div class="grid-cols-2">
           <!-- CPU Card -->
           <div class="card">
             <div class="card-header">
-              <h2>🖥️ Processador (CPU)</h2>
-              <span class="badge" id="cpu-temp">Temp: --°C</span>
+              <h2>ðŸ–¥ï¸ Processador (CPU)</h2>
+              <span class="badge" id="cpu-temp">Temp: --Â°C</span>
             </div>
             <div class="metric-value" id="cpu-load-val">0%</div>
             <div class="metric-sub" id="cpu-brand">Carregando CPU...</div>
@@ -96,23 +96,23 @@
             </div>
             <div class="info-grid">
               <div class="info-item">
-                <div class="label">Núcleos / Threads</div>
+                <div class="label">NÃºcleos / Threads</div>
                 <div class="val" id="cpu-cores">--</div>
               </div>
               <div class="info-item">
-                <div class="label">Frequência</div>
+                <div class="label">FrequÃªncia</div>
                 <div class="val" id="cpu-speed">-- GHz</div>
               </div>
             </div>
-            <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">Uso por Núcleo:</div>
+            <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">Uso por NÃºcleo:</div>
             <div class="core-bars" id="core-bars"></div>
           </div>
 
           <!-- RAM Memory Card -->
           <div class="card">
             <div class="card-header">
-              <h2>🧠 Memória RAM & Swap</h2>
-              <span class="badge">DDR / Física</span>
+              <h2>ðŸ§  MemÃ³ria RAM & Swap</h2>
+              <span class="badge">DDR / FÃ­sica</span>
             </div>
             <div class="metric-value" id="mem-usage-val">0%</div>
             <div class="metric-sub"><span id="mem-used">--</span> usado de <span id="mem-total">--</span></div>
@@ -121,7 +121,7 @@
             </div>
             <div class="info-grid">
               <div class="info-item">
-                <div class="label">Disponível / Livre</div>
+                <div class="label">DisponÃ­vel / Livre</div>
                 <div class="val" id="mem-avail">--</div>
               </div>
               <div class="info-item">
@@ -129,12 +129,12 @@
                 <div class="val" id="swap-usage">--</div>
               </div>
             </div>
-            <button class="btn" onclick="clearRamCache()" style="background: var(--accent-green); margin-top: 1rem; width: 100%; font-size: 0.85rem; padding: 0.5rem;">🧹 Limpar Cache & Aliviar RAM</button>
+            <button class="btn" onclick="clearRamCache()" style="background: var(--accent-green); margin-top: 1rem; width: 100%; font-size: 0.85rem; padding: 0.5rem;">ðŸ§¹ Limpar Cache & Aliviar RAM</button>
           </div>
         </div>
 
         <div style="margin-bottom: 1rem; margin-top: 2rem;">
-          <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; color: var(--accent-cyan);">💾 Discos & Armazenamento Instalados</h2>
+          <h2 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; color: var(--accent-cyan);">ðŸ’¾ Discos & Armazenamento Instalados</h2>
         </div>
         <div class="grid-cols-3" id="disks-container"></div>
       </div>
@@ -143,19 +143,19 @@
     <!-- MODULE 2: TASK MANAGER -->
     <div id="tasks-module" class="view-section module-window">
       <div class="module-header-bar">
-        <h2>⚙️ Gerenciador de Tarefas (Serviços & Processos)</h2>
-        <button class="btn danger" onclick="showDesktop()">✕ Fechar / Voltar ao Desktop</button>
+        <h2>âš™ï¸ Gerenciador de Tarefas (ServiÃ§os & Processos)</h2>
+        <button class="btn danger" onclick="showDesktop()">âœ• Fechar / Voltar ao Desktop</button>
       </div>
       <div class="module-body">
         <div class="grid-cols-2" style="grid-template-columns: 1fr;">
           <!-- Services Section -->
           <div class="card">
             <div class="card-header">
-              <h2>⚙️ Serviços do Sistema (Systemd)</h2>
-              <button class="btn" onclick="loadServices()">🔄 Atualizar Serviços</button>
+              <h2>âš™ï¸ ServiÃ§os do Sistema (Systemd)</h2>
+              <button class="btn" onclick="loadServices()">ðŸ”„ Atualizar ServiÃ§os</button>
             </div>
             <div class="controls-bar">
-              <input type="text" id="services-search" class="search-input" placeholder="Buscar serviço...">
+              <input type="text" id="services-search" class="search-input" placeholder="Buscar serviÃ§o...">
               <div class="filter-buttons">
                 <button class="filter-btn active" onclick="filterServicesByStatus('all')">Todos</button>
                 <button class="filter-btn" onclick="filterServicesByStatus('active')">Rodando</button>
@@ -167,16 +167,16 @@
               <table>
                 <thead>
                   <tr>
-                    <th style="cursor: pointer;" onclick="sortServices('name')">Serviço ↕</th>
-                    <th>Descrição</th>
-                    <th style="cursor: pointer;" onclick="sortServices('active')">Status ↕</th>
+                    <th style="cursor: pointer;" onclick="sortServices('name')">ServiÃ§o â†•</th>
+                    <th>DescriÃ§Ã£o</th>
+                    <th style="cursor: pointer;" onclick="sortServices('active')">Status â†•</th>
                     <th>Substate</th>
-                    <th style="cursor: pointer;" onclick="sortServices('memory')">Memória RAM ↕</th>
-                    <th>Ações</th>
+                    <th style="cursor: pointer;" onclick="sortServices('memory')">MemÃ³ria RAM â†•</th>
+                    <th>AÃ§Ãµes</th>
                   </tr>
                 </thead>
                 <tbody id="services-tbody">
-                  <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Carregando serviços...</td></tr>
+                  <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Carregando serviÃ§os...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -185,8 +185,8 @@
           <!-- Processes Section -->
           <div class="card" style="margin-top: 1.5rem;">
             <div class="card-header">
-              <h2>⚡ Processos em Execução (Top Recursos)</h2>
-              <button class="btn" onclick="loadProcesses()">🔄 Atualizar Processos</button>
+              <h2>âš¡ Processos em ExecuÃ§Ã£o (Top Recursos)</h2>
+              <button class="btn" onclick="loadProcesses()">ðŸ”„ Atualizar Processos</button>
             </div>
             <div class="controls-bar">
               <input type="text" id="processes-search" class="search-input" placeholder="Buscar processo por nome ou PID...">
@@ -195,13 +195,13 @@
               <table>
                 <thead>
                   <tr>
-                    <th style="cursor: pointer;" onclick="sortProcesses('pid')">PID ↕</th>
-                    <th>Usuário</th>
-                    <th style="cursor: pointer;" onclick="sortProcesses('name')">Nome ↕</th>
-                    <th style="cursor: pointer;" onclick="sortProcesses('cpu')">% CPU ↕</th>
-                    <th style="cursor: pointer;" onclick="sortProcesses('mem')">% Mem (RSS) ↕</th>
+                    <th style="cursor: pointer;" onclick="sortProcesses('pid')">PID â†•</th>
+                    <th>UsuÃ¡rio</th>
+                    <th style="cursor: pointer;" onclick="sortProcesses('name')">Nome â†•</th>
+                    <th style="cursor: pointer;" onclick="sortProcesses('cpu')">% CPU â†•</th>
+                    <th style="cursor: pointer;" onclick="sortProcesses('mem')">% Mem (RSS) â†•</th>
                     <th>Estado</th>
-                    <th>Ações</th>
+                    <th>AÃ§Ãµes</th>
                   </tr>
                 </thead>
                 <tbody id="processes-tbody">
@@ -217,22 +217,22 @@
     <!-- MODULE 3: APPS MANAGER -->
     <div id="apps-module" class="view-section module-window">
       <div class="module-header-bar">
-        <h2>📦 Aplicativos Instalados (Snap & APT)</h2>
-        <button class="btn danger" onclick="showDesktop()">✕ Fechar / Voltar ao Desktop</button>
+        <h2>ðŸ“¦ Aplicativos Instalados (Snap & APT)</h2>
+        <button class="btn danger" onclick="showDesktop()">âœ• Fechar / Voltar ao Desktop</button>
       </div>
       <div class="module-body">
         <div class="card" style="margin-bottom: 1rem;">
           <div class="card-header">
-            <h2>📦 Gerenciador de Pacotes do Sistema</h2>
-            <button class="btn" onclick="loadApps()">🔄 Atualizar Apps</button>
+            <h2>ðŸ“¦ Gerenciador de Pacotes do Sistema</h2>
+            <button class="btn" onclick="loadApps()">ðŸ”„ Atualizar Apps</button>
           </div>
           <div class="table-container">
             <table>
               <thead>
                 <tr>
-                  <th style="cursor: pointer;" onclick="sortApps('name')">Nome ↕</th>
-                  <th style="cursor: pointer;" onclick="sortApps('type')">Tipo ↕</th>
-                  <th>Versão</th>
+                  <th style="cursor: pointer;" onclick="sortApps('name')">Nome â†•</th>
+                  <th style="cursor: pointer;" onclick="sortApps('type')">Tipo â†•</th>
+                  <th>VersÃ£o</th>
                   <th>Remover</th>
                 </tr>
               </thead>
@@ -248,25 +248,25 @@
     <!-- MODULE 4: BACKUP & NAS -->
     <div id="backup-module" class="view-section module-window">
       <div class="module-header-bar">
-        <h2>💾 Backup & Recuperação (NAS Synology)</h2>
-        <button class="btn danger" onclick="showDesktop()">✕ Fechar / Voltar ao Desktop</button>
+        <h2>ðŸ’¾ Backup & RecuperaÃ§Ã£o (NAS Synology)</h2>
+        <button class="btn danger" onclick="showDesktop()">âœ• Fechar / Voltar ao Desktop</button>
       </div>
       <div class="module-body">
         <div class="card">
           <div class="card-header">
-            <h2>🚀 Sistema de Imagem de Disco & Backup Remoto</h2>
+            <h2>ðŸš€ Sistema de Imagem de Disco & Backup Remoto</h2>
             <span class="badge">NAS: 192.168.1.130</span>
           </div>
           <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
-            Realiza backup completo do sistema em formato <code>.tar.gz</code> com trava de concorrência (Mutex Lock) e armazenamento automático no NAS Synology (`/mnt/synology_backup`).
+            Realiza backup completo do sistema em formato <code>.tar.gz</code> com trava de concorrÃªncia (Mutex Lock) e armazenamento automÃ¡tico no NAS Synology (`/mnt/synology_backup`).
           </p>
           <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center;">
             <select id="backup-destination" style="padding: 0.5rem; font-size: 0.9rem; min-width: 200px;">
-              <option value="/mnt/synology_backup">📦 NAS Synology (192.168.1.130)</option>
+              <option value="/mnt/synology_backup">ðŸ“¦ NAS Synology (192.168.1.130)</option>
             </select>
-            <button class="btn" id="btn-start-backup" style="background: var(--accent-cyan); color: var(--bg-primary); font-weight: 700; padding: 0.75rem 1.5rem;" onclick="triggerManualBackup()">▶️ Iniciar Backup Manual Agora</button>
-            <button class="btn danger" id="btn-cancel-backup" style="display: none; font-weight: 700; padding: 0.75rem 1.5rem;" onclick="cancelManualBackup()">🛑 Cancelar Backup</button>
-            <button class="btn" style="background: var(--bg-secondary); border: 1px solid var(--border-color);" onclick="loadBackupList()">🔄 Atualizar Lista de Backups</button>
+            <button class="btn" id="btn-start-backup" style="background: var(--accent-cyan); color: var(--bg-primary); font-weight: 700; padding: 0.75rem 1.5rem;" onclick="triggerManualBackup()">â–¶ï¸ Iniciar Backup Manual Agora</button>
+            <button class="btn danger" id="btn-cancel-backup" style="display: none; font-weight: 700; padding: 0.75rem 1.5rem;" onclick="cancelManualBackup()">ðŸ›‘ Cancelar Backup</button>
+            <button class="btn" style="background: var(--bg-secondary); border: 1px solid var(--border-color);" onclick="loadBackupList()">ðŸ”„ Atualizar Lista de Backups</button>
           </div>
 
           <!-- Progress Bar Section -->
@@ -280,7 +280,7 @@
             </div>
             <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted);">
               <span id="backup-size-text">Tamanho atual: 0 MB</span>
-              <span id="backup-file-text">Arquivo: —</span>
+              <span id="backup-file-text">Arquivo: â€”</span>
             </div>
           </div>
 
@@ -291,7 +291,7 @@
                   <th>Arquivo de Backup</th>
                   <th>Tamanho</th>
                   <th>Data / Timestamp</th>
-                  <th>Ações</th>
+                  <th>AÃ§Ãµes</th>
                 </tr>
               </thead>
               <tbody id="backup-tbody">
@@ -300,13 +300,13 @@
             </table>
           </div>
 
-          <!-- Agendamento de Backups Automáticos -->
+          <!-- Agendamento de Backups AutomÃ¡ticos -->
           <div class="card" style="margin-top: 1.5rem;">
             <div class="card-header">
-              <h2>⏰ Agendamento de Backups Automáticos</h2>
+              <h2>â° Agendamento de Backups AutomÃ¡ticos</h2>
             </div>
             <div style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-muted);">
-              Configure backups automáticos para rodar nos dias e horários que você escolher. O sistema executará o backup mesmo se você estiver usando o servidor.
+              Configure backups automÃ¡ticos para rodar nos dias e horÃ¡rios que vocÃª escolher. O sistema executarÃ¡ o backup mesmo se vocÃª estiver usando o servidor.
             </div>
             <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: end;">
               <div style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 140px;">
@@ -318,11 +318,11 @@
                 <select id="sched-dow" style="padding: 0.5rem; font-size: 0.9rem;">
                   <option value="*">Todo dia</option>
                   <option value="1">Segunda</option>
-                  <option value="2">Terça</option>
+                  <option value="2">TerÃ§a</option>
                   <option value="3">Quarta</option>
                   <option value="4">Quinta</option>
                   <option value="5">Sexta</option>
-                  <option value="6">Sábado</option>
+                  <option value="6">SÃ¡bado</option>
                   <option value="0">Domingo</option>
                 </select>
               </div>
@@ -343,9 +343,9 @@
                   <option value="0">:00</option><option value="15">:15</option><option value="30">:30</option><option value="45">:45</option>
                 </select>
               </div>
-              <button class="btn" style="background: var(--accent-green); padding: 0.5rem 1.5rem; font-size: 0.95rem;" onclick="addSchedule()">➕ Adicionar Agendamento</button>
+              <button class="btn" style="background: var(--accent-green); padding: 0.5rem 1.5rem; font-size: 0.95rem;" onclick="addSchedule()">âž• Adicionar Agendamento</button>
             </div>
-            <h3 style="font-size: 1.05rem; margin-bottom: 0.75rem; color: var(--text-main);">📋 Agendamentos Configurados:</h3>
+            <h3 style="font-size: 1.05rem; margin-bottom: 0.75rem; color: var(--text-main);">ðŸ“‹ Agendamentos Configurados:</h3>
             <div class="table-container" style="max-height: 300px;">
               <table>
                 <thead>
@@ -354,8 +354,8 @@
                     <th>Cron</th>
                     <th>Status</th>
                     <th>Progresso</th>
-                    <th>Última Execução</th>
-                    <th>Ações</th>
+                    <th>Ãšltima ExecuÃ§Ã£o</th>
+                    <th>AÃ§Ãµes</th>
                   </tr>
                 </thead>
                 <tbody id="schedules-tbody">
@@ -364,41 +364,119 @@
               </table>
             </div>
           </div>
+        
+          <!-- Gerenciamento de Fontes 
+    <!-- SMB Add/Edit Modal -->
+    <div id="smb-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center;">
+      <div style="background: var(--bg-secondary); padding: 2rem; border-radius: 12px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border-color);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 id="smb-modal-title" style="margin: 0;">➕ Adicionar Fonte SMB</h3>
+          <button class="btn danger" onclick="closeSmbModal()" style="padding: 0.25rem 0.75rem;">✕</button>
         </div>
+        <form id="smb-source-form" onsubmit="return false;">
+          <input type="hidden" id="smb-edit-id" value="">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+              <label style="font-size: 0.85rem; font-weight: 600;">Nome da Fonte</label>
+              <input type="text" id="smb-name" placeholder="Ex: Synology Backup" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+              <label style="font-size: 0.85rem; font-weight: 600;">Endereço do Servidor</label>
+              <input type="text" id="smb-server" placeholder="192.168.1.130 ou nas.local" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+              <label style="font-size: 0.85rem; font-weight: 600;">Compartilhamento (Share)</label>
+              <input type="text" id="smb-share" placeholder="backup" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+              <label style="font-size: 0.85rem; font-weight: 600;">Caminho de Montagem</label>
+              <input type="text" id="smb-mountpath" placeholder="/mnt/smb-backup" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+              <label style="font-size: 0.85rem; font-weight: 600;">Usuário</label>
+              <input type="text" id="smb-username" placeholder="admin" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+              <label style="font-size: 0.85rem; font-weight: 600;">Senha</label>
+              <input type="password" id="smb-password" placeholder="******" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+            </div>
+          </div>
+          <div style="margin-bottom: 1rem;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Opções Extras (opcional)</label>
+            <input type="text" id="smb-options" placeholder="file_mode=0644,dir_mode=0755" style="padding: 0.5rem; font-size: 0.9rem; width: 100%; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+          </div>
+          <div id="smb-test-result" style="margin-bottom: 1rem; padding: 0.75rem; border-radius: 6px; display: none;"></div>
+          <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+            <button class="btn" onclick="testSmbConnection()" style="background: var(--accent-yellow); color: var(--bg-primary);">🔍 Testar Conexão</button>
+            <button class="btn danger" onclick="closeSmbModal()">Cancelar</button>
+            <button class="btn" onclick="saveSmbSource()" style="background: var(--accent-green); color: var(--bg-primary);">💾 Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>SMB -->
+          <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+              <h2>🌐 Fontes SMB / Redes (NAS Remotos)</h2>
+              <button class="btn" onclick="showSmbAddModal()" style="background: var(--accent-green);">➕ Adicionar Fonte</button>
+            </div>
+            <div style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+              Configure compartilhamentos SMB/CIFS de outros servidores para usar como destinos de backup.
+            </div>
+            <div class="table-container" style="max-height: 350px; margin-bottom: 1rem;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Endereço</th>
+                    <th>Usuário</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="smb-sources-tbody">
+                  <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Carregando fontes SMB...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div></div>
       </div>
     </div>
 
     <!-- MODULE 5: REMOTE ACCESS -->
     <div id="remote-access-module" class="view-section module-window">
       <div class="module-header-bar">
-        <h2>🌐 Acesso Remoto (SSH & VNC)</h2>
-        <button class="btn danger" onclick="showDesktop()">✕ Fechar / Voltar ao Desktop</button>
+        <h2>ðŸŒ Acesso Remoto (SSH & VNC)</h2>
+        <button class="btn danger" onclick="showDesktop()">âœ• Fechar / Voltar ao Desktop</button>
       </div>
       <div class="module-body">
         <!-- Service Status Panel -->
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="card-header">
-            <h2>📡 Status dos Serviços de Acesso Remoto</h2>
-            <button class="btn" onclick="loadRemoteAccessStatus()">🔄 Atualizar</button>
+            <h2>ðŸ“¡ Status dos ServiÃ§os de Acesso Remoto</h2>
+            <button class="btn" onclick="loadRemoteAccessStatus()">ðŸ”„ Atualizar</button>
           </div>
           <div id="remote-services-status" style="display: flex; gap: 1rem; flex-wrap: wrap;">
             <div class="remote-status-item" style="flex: 1; min-width: 150px;">
-              <div class="remote-status-label">🔑 SSH</div>
+              <div class="remote-status-label">ðŸ”‘ SSH</div>
               <div class="remote-status-dot" id="status-ssh"></div>
               <span id="status-ssh-text" style="font-size: 0.85rem; color: var(--text-muted);">Verificando...</span>
             </div>
             <div class="remote-status-item" style="flex: 1; min-width: 150px;">
-              <div class="remote-status-label">🖥️ XRDP</div>
+              <div class="remote-status-label">ðŸ–¥ï¸ XRDP</div>
               <div class="remote-status-dot" id="status-xrdp"></div>
               <span id="status-xrdp-text" style="font-size: 0.85rem; color: var(--text-muted);">Verificando...</span>
             </div>
             <div class="remote-status-item" style="flex: 1; min-width: 150px;">
-              <div class="remote-status-label">📺 VNC (x11vnc)</div>
+              <div class="remote-status-label">ðŸ“º VNC (x11vnc)</div>
               <div class="remote-status-dot" id="status-vnc"></div>
               <span id="status-vnc-text" style="font-size: 0.85rem; color: var(--text-muted);">Verificando...</span>
             </div>
             <div class="remote-status-item" style="flex: 1; min-width: 150px;">
-              <div class="remote-status-label">🔀 noVNC (websockify)</div>
+              <div class="remote-status-label">ðŸ”€ noVNC (websockify)</div>
               <div class="remote-status-dot" id="status-novnc"></div>
               <span id="status-novnc-text" style="font-size: 0.85rem; color: var(--text-muted);">Verificando...</span>
             </div>
@@ -428,9 +506,9 @@
 
         <!-- Tab Navigation -->
         <div class="remote-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0;">
-          <button class="remote-tab active" id="tab-ssh" onclick="switchRemoteTab('ssh')">🔑 Terminal SSH</button>
-          <button class="remote-tab" id="tab-vnc" onclick="switchRemoteTab('vnc')">📺 noVNC (VNC Web)</button>
-          <button class="remote-tab" id="tab-info" onclick="switchRemoteTab('info')">ℹ️ Instruções</button>
+          <button class="remote-tab active" id="tab-ssh" onclick="switchRemoteTab('ssh')">ðŸ”‘ Terminal SSH</button>
+          <button class="remote-tab" id="tab-vnc" onclick="switchRemoteTab('vnc')">ðŸ“º noVNC (VNC Web)</button>
+          <button class="remote-tab" id="tab-info" onclick="switchRemoteTab('info')">â„¹ï¸ InstruÃ§Ãµes</button>
         </div>
 
         <!-- SSH Terminal Tab -->
@@ -448,15 +526,15 @@
                   <input type="text" id="ssh-port" value="22" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px; width: 80px;">
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.3rem;">
-                  <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Usuário</label>
+                  <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">UsuÃ¡rio</label>
                   <input type="text" id="ssh-user" value="rodrigo" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px; min-width: 140px;">
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.3rem;">
                   <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Senha</label>
                   <input type="password" id="ssh-pass" value="ro2601bs" style="padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px; min-width: 140px;">
                 </div>
-                <button class="btn" style="background: var(--accent-green); font-weight: 700; padding: 0.5rem 1.5rem;" onclick="connectSSH()">⚡ Conectar</button>
-                <button class="btn danger" id="ssh-disconnect-btn" style="display: none;" onclick="disconnectSSH()">✕ Desconectar</button>
+                <button class="btn" style="background: var(--accent-green); font-weight: 700; padding: 0.5rem 1.5rem;" onclick="connectSSH()">âš¡ Conectar</button>
+                <button class="btn danger" id="ssh-disconnect-btn" style="display: none;" onclick="disconnectSSH()">âœ• Desconectar</button>
               </div>
             </div>
             <!-- Terminal Container -->
@@ -471,19 +549,19 @@
           <div class="card">
             <div style="margin-bottom: 1rem;">
               <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
-                O noVNC permite acesso gráfico completo ao servidor através do navegador. 
-                Requer que o serviço noVNC/websockify esteja rodando (veja controles acima).
+                O noVNC permite acesso grÃ¡fico completo ao servidor atravÃ©s do navegador. 
+                Requer que o serviÃ§o noVNC/websockify esteja rodando (veja controles acima).
               </p>
               <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
                 <input type="text" id="vnc-url" value="http://localhost:6080/vnc.html" style="flex: 1; padding: 0.5rem; font-size: 0.9rem; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
-                <button class="btn" onclick="loadVNC()">🔄 Carregar</button>
-                <button class="btn" style="background: var(--accent-purple);" onclick="openVNCTab()">↗️ Abrir em Nova Aba</button>
+                <button class="btn" onclick="loadVNC()">ðŸ”„ Carregar</button>
+                <button class="btn" style="background: var(--accent-purple);" onclick="openVNCTab()">â†—ï¸ Abrir em Nova Aba</button>
               </div>
             </div>
             <div id="vnc-iframe-container" style="border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; height: 550px; background: var(--bg-primary);">
               <div id="vnc-placeholder" style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 1.1rem;">
                 <div style="text-align: center;">
-                  <div style="font-size: 3rem; margin-bottom: 1rem;">📺</div>
+                  <div style="font-size: 3rem; margin-bottom: 1rem;">ðŸ“º</div>
                   <p>Clique em "Carregar" para abrir o noVNC</p>
                   <p style="font-size: 0.8rem; margin-top: 0.5rem;">ou abra em nova aba</p>
                 </div>
@@ -496,7 +574,7 @@
         <!-- Info Tab -->
         <div id="remote-tab-info" class="remote-tab-content" style="display: none;">
           <div class="card">
-            <h3 style="color: var(--accent-cyan); margin-bottom: 1rem;">📋 Informações de Conexão</h3>
+            <h3 style="color: var(--accent-cyan); margin-bottom: 1rem;">ðŸ“‹ InformaÃ§Ãµes de ConexÃ£o</h3>
             <div class="info-grid">
               <div class="info-item">
                 <div class="label">Terminal SSH (WebSocket)</div>
@@ -520,12 +598,12 @@
                 <div class="label">noVNC (Web)</div>
                 <div class="val" style="font-size: 0.85rem;">
                   <code style="background: var(--bg-primary); padding: 0.2rem 0.4rem; border-radius: 3px;">Web: http://192.168.1.101:6080/vnc.html</code>
-                  <br>Acesso via navegador, sem instalação de cliente.
+                  <br>Acesso via navegador, sem instalaÃ§Ã£o de cliente.
                 </div>
               </div>
             </div>
             <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--accent-red); border-radius: 6px; font-size: 0.85rem; color: var(--accent-red);">
-              ⚠️ <strong>Atenção de Segurança:</strong> VNC está configurado sem senha (-nopw). Para uso externo à rede local, configure uma senha VNC e utilize VPN ou túnel SSH.
+              âš ï¸ <strong>AtenÃ§Ã£o de SeguranÃ§a:</strong> VNC estÃ¡ configurado sem senha (-nopw). Para uso externo Ã  rede local, configure uma senha VNC e utilize VPN ou tÃºnel SSH.
             </div>
           </div>
         </div>
@@ -538,16 +616,16 @@
   <div id="disk-modal" class="modal" style="display: none;">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 id="disk-modal-title">📂 Análise de Armazenamento</h2>
-        <button class="btn danger" onclick="closeDiskModal()">✕ Fechar</button>
+        <h2 id="disk-modal-title">ðŸ“‚ AnÃ¡lise de Armazenamento</h2>
+        <button class="btn danger" onclick="closeDiskModal()">âœ• Fechar</button>
       </div>
       <div class="modal-body">
         <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
           <div style="display: flex; gap: 0.5rem;">
-            <button class="filter-btn active" id="btn-view-explorer" onclick="switchDiskView('explorer')">📁 Explorador de Pastas</button>
-            <button class="filter-btn" id="btn-view-suggestions" onclick="switchDiskView('suggestions')">💡 Sugestões de Limpeza Segura</button>
+            <button class="filter-btn active" id="btn-view-explorer" onclick="switchDiskView('explorer')">ðŸ“ Explorador de Pastas</button>
+            <button class="filter-btn" id="btn-view-suggestions" onclick="switchDiskView('suggestions')">ðŸ’¡ SugestÃµes de Limpeza Segura</button>
           </div>
-          <button class="btn" id="disk-back-btn" onclick="navigateDiskParent()">⬅️ Voltar Pasta Acima</button>
+          <button class="btn" id="disk-back-btn" onclick="navigateDiskParent()">â¬…ï¸ Voltar Pasta Acima</button>
         </div>
 
         <div id="disk-view-explorer">
@@ -559,11 +637,11 @@
                   <th>Tipo / Nome</th>
                   <th>Caminho</th>
                   <th>Tamanho</th>
-                  <th>Ação</th>
+                  <th>AÃ§Ã£o</th>
                 </tr>
               </thead>
               <tbody id="disk-tbody">
-                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Carregando diretórios...</td></tr>
+                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Carregando diretÃ³rios...</td></tr>
               </tbody>
             </table>
           </div>
@@ -571,20 +649,20 @@
 
         <div id="disk-view-suggestions" style="display: none;">
           <div style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-muted);">
-            Itens seguros para limpeza que liberam espaço em disco sem afetar nenhum aplicativo, serviço ou configuração instalada:
+            Itens seguros para limpeza que liberam espaÃ§o em disco sem afetar nenhum aplicativo, serviÃ§o ou configuraÃ§Ã£o instalada:
           </div>
           <div class="table-container" style="max-height: 400px;">
             <table>
               <thead>
                 <tr>
                   <th>Item / Categoria</th>
-                  <th>Descrição</th>
-                  <th>Espaço Recuperável</th>
-                  <th>Ação</th>
+                  <th>DescriÃ§Ã£o</th>
+                  <th>EspaÃ§o RecuperÃ¡vel</th>
+                  <th>AÃ§Ã£o</th>
                 </tr>
               </thead>
               <tbody id="suggestions-tbody">
-                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Carregando sugestões...</td></tr>
+                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Carregando sugestÃµes...</td></tr>
               </tbody>
             </table>
           </div>
@@ -596,3 +674,4 @@
   <script src="app.js"></script>
 </body>
 </html>
+
