@@ -71,6 +71,45 @@ module.exports = {
 - Full restart: `pm2 stop linux-monitor && pm2 delete linux-monitor && pm2 start server.js --name linux-monitor`
 
 ## Server Status
-- **Status**: Online and stable
-- **Uptime**: Check with `pm2 status linux-monitor`
+- **Status**: ✅ Online and stable (restarted Dec 1, 2025)
+- **PM2 PID**: 1832638 | **Uptime**: Fresh restart (0 ↺)
 - **Last verified**: All endpoints returning 200 OK
+- **Access**: SSH `rodrigo@192.168.1.101` (senha: `ro2601bs`) — use `plink` ou `sshpass`
+
+## Pi Harness (Dec 1, 2025)
+- **Installed**: `@earendil-works/pi-coding-agent@1.7.0` globally on server
+- **Node**: v22.23.5 via nvm (upgraded from v18)
+- **Providers configured**:
+  - `llamaswap` → http://192.168.1.114:8080/v1 (Qwen3-Coder, Gemma 4, Ornith, Qwen 3.6)
+  - `googlegemini` → https://generativelanguage.googleapis.com/v1beta (Gemini 3.5 Flash-Lite, 3.8 Flash)
+  - `groqapi` → https://api.groq.com/openai/v1 (Qwen 3.8-27B)
+- **Config files**:
+  - `~/.pi/agent/auth.json` — API keys for all providers
+  - `~/.pi/agent/models.json` — Provider endpoints and model list
+  - `~/.pi/agent/.env` — Backup environment variables
+- **MemOS**: Connected to http://192.168.1.130:8088 (2296 memories)
+- **MemOS script**: `/home/rodrigo/.dsh/memos/memos.mjs` (Node 22 required)
+- **AGENTS.md**: Copied to `/home/rodrigo/AGENTS.md`
+- **Tested**: All 3 providers responding correctly
+
+### Recent Fix (Dec 1, 2025)
+- **Server was DOWN** — `linux-monitor` PM2 app was in `errored` state (63 restarts)
+- **Root cause**: Corrupted `node_modules/ws/` — missing `index.js` file
+- **Resolution**: `rm -rf node_modules/ws && npm install ws@8.18.0`, then full PM2 restart (`stop + delete + start`)
+- **SSH access issue**: `sshpass` from Git Bash was failing — use `plink.exe` from PuTTY for SSH commands
+
+### Encoding Fix (Dec 1, 2025)
+- **Problem**: All emojis and Portuguese accents were corrupted (e.g., `📋` → `ðŸ"‹`, `Automáticos` → `AutomÃ¡ticos`)
+- **Root cause**: Commit `1548512` corrupted UTF-8 encoding (emojis saved as Latin-1/ISO-8859-1)
+- **Resolution**: Restored files from previous commit (`1548512^`), converted CRLF→LF line endings
+- **Files fixed**: `public/index.html`, `public/app.js`, `modules/backup.js`
+- **Commit**: `3bd85d6` — pushed to GitHub
+
+### SSH Access Commands
+```bash
+# Via plink (PuTTY) — RECOMMENDED
+plink -ssh -pw "ro2601bs" -batch rodrigo@192.168.1.101 "pm2 status linux-monitor"
+
+# Via sshpass (Windows version)
+"C:\Users\rodsi\AppData\Local\Microsoft\WinGet\Packages\xhcoding.sshpass-win32_Microsoft.Winget.Source_8wekyb3d8bbwe\sshpass.exe" -p "ro2601bs" -k ssh -o StrictHostKeyChecking=no rodrigo@192.168.1.101 "pm2 status linux-monitor"
+```
