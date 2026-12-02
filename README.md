@@ -42,38 +42,80 @@ chmod +x install.sh
 
 1. **Instalar dependências**:
    ```bash
-   npm install --production
+   npm ci --omit=dev
    ```
 
-2. **Iniciar o servidor**:
+2. **Iniciar o servidor** (como root, para backup em `/var/backups` e montagem SMB):
    ```bash
-   PORT=3032 node server.js
+   sudo PORT=3032 node server.js
    ```
 
-3. **Gerenciar com PM2**:
+3. **Gerenciar como serviço** (recomendado): use `sudo ./install.sh`, que cria o serviço systemd como root. Alternativa com PM2:
    ```bash
-   pm2 start ecosystem.config.js
-   pm2 save
-   pm2 startup
+   sudo pm2 start ecosystem.config.js
+   sudo pm2 save
+   sudo pm2 startup
+   ```
+
+4. **Rodar os testes**:
+   ```bash
+   npm test
    ```
 
 ---
 
-## 🌐 Acesso
+## 🌐 Acesso e autenticação
 
 Abra no navegador:
 `http://<IP-DO-SERVIDOR>:3032` (ex: `http://192.168.1.101:3032`)
+
+O painel exige um **token de acesso**. Na primeira execução ele é gerado em `.panel-token` (permissão `600`) no diretório do projeto. Informe-o na tela de login; o token fica no `localStorage` do navegador. Para usar um token fixo (containers, automação), defina `PANEL_TOKEN`.
+
+Todas as rotas `/api` exigem `Authorization: Bearer <token>` ou `?token=<token>` (usado por links de download e pelo EventSource).
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `PORT` | `3032` | Porta HTTP |
+| `HOST` | `0.0.0.0` | Interface de escuta |
+| `PANEL_TOKEN` | gerado em `.panel-token` | Token de acesso |
+| `DATA_DIR` | raiz do projeto | Onde ficam estado, agendamentos, shares e token |
+| `BACKUP_DIR` | `/var/backups/linux-monitor` | Destino local dos backups (criado com `700`) |
+| `BACKUP_PATHS` | `/etc,/home` | Caminhos incluídos no backup |
+| `BACKUP_RETENTION` | `10` | Quantos backups manter por destino (`0` desativa) |
+| `BACKUP_MIN_FREE_MB` | `512` | Espaço livre mínimo exigido antes de iniciar |
+| `SMB_ROOT` | `/mnt/smb` | Raiz dos pontos de montagem SMB |
 
 ---
 
 ## 📂 Endpoints da API
 
-- `GET /api/status` — Retorna dados consolidados de CPU, Memória, Discos e Sistema.
-- `GET /api/stream` — Stream SSE com atualizações de hardware em tempo real a cada 2 segundos.
-- `GET /api/services` — Lista todos os serviços do sistema (`systemd`).
-- `POST /api/service/action` — Executa ação (`start`, `stop`, `restart`) em um serviço.
-- `GET /api/processes` — Lista os processos em execução ordenados por uso de recursos.
-- `POST /api/process/action` — Finaliza um processo (`PID`).
+### Sistema
+- `GET /api/status` — Dados consolidados de CPU, memória, discos e sistema.
+- `GET /api/status/stream` — Stream SSE com atualizações de hardware.
+- `GET /api/services` / `POST /api/service/action` — Lista e controla serviços systemd.
+- `GET /api/processes` / `POST /api/process/action` — Lista e finaliza processos.
+- `GET /api/memory` / `POST /api/memory/clear-cache` — Uso de RAM e limpeza do cache do kernel (root).
+- `GET /api/apps` / `POST /api/apps/remove` — Lista e remove pacotes snap.
+- `GET /api/disk/scan?path=<dir>` — Navegação de diretórios com tamanhos.
+- `GET /api/disk/suggestions` / `POST /api/disk/cleanup` — Limpeza segura (`journal`, `apt`, `tmp`, `snaps`).
+- `GET /api/remote-access/status` / `POST /api/remote-access/:service/action` — SSH, XRDP, VNC e noVNC (`start`, `stop`, `restart`).
+- `GET /api/auth/verify` — Valida o token informado.
+
+### Backup
+- `GET /api/backup/status` — Status plano (running, bytes, percentual, taxa, histórico).
+- `GET /api/backup/destinations` — Destino local + shares SMB montados.
+- `GET /api/backup/list?destination=<path>` — Lista backups do destino.
+- `POST /api/backup/start` — Inicia backup (`{ destination }`).
+- `POST /api/backup/cancel` — Cancela o backup em execução (apenas o PID próprio).
+- `GET /api/backup/backups/:name?destination=<path>` — Download do arquivo.
+- `DELETE /api/backup/backups/:name?destination=<path>` — Remove o arquivo e o checksum.
+- `GET|POST /api/backup/schedule` e `PUT|DELETE /api/backup/schedule/:id` — Agendamentos em cron real (`minuto hora dia mês dia-semana`).
+- `GET|POST /api/backup/shares`, `PUT|DELETE /api/backup/shares/:id` — Compartilhamentos SMB.
+- `POST /api/backup/shares/:id/mount` | `/unmount` — Monta/desmonta o share.
+
+Cada backup concluído é verificado com `tar -tzf`, recebe um checksum SHA-256 ao lado do arquivo e entra no histórico (últimas 20 execuções, 10 exibidas na interface).
 
 ---
 
@@ -85,7 +127,36 @@ Distribuído sob a licença MIT. Desenvolvido por [Brodrigos](https://github.com
 
 ## 📋 Changelog & Histórico de Versões
 
-### 🖥️ v1.2.1 (Versão Atual) — Melhorias no Sistema de Backup & NAS
+### 🖥️ v1.5.0 (Versão Atual) — Desktop compacto e revisão dos módulos
+- **Área de trabalho em grade**: os cards grandes deram lugar a ícones de 96px com o nome logo abaixo, em grade de 3 colunas (2 em telas estreitas); a descrição de cada módulo aparece apenas no tooltip.
+- **Frontend dividido**: `public/app.js` (núcleo) e `public/backup.js` (backup), com helpers compartilhados em `window.LM`, um único poll de 3 s no backup e sem recarregar destinos/agendamentos a cada login.
+- **Registro explícito de módulos**: `modules/plugin-manager.js` foi removido; `server.js` registra cada módulo diretamente.
+- **systemd tolerante**: novo `modules/systemctl.js` com fallback para systemd antigo (sem `--plain`/`--no-legend`) e detecção de units instaladas via `list-unit-files`.
+- **Acesso remoto**: serviços não instalados aparecem como "Não instalado", sem botões de ação; o casamento aceita `xrdp` e `xrdp.service`.
+- **Varredura de disco**: mede até 2.000 itens e mostra os 300 maiores com aviso de truncamento; bloqueia `/proc`, `/sys`, `/dev` e subcaminhos.
+- **Limpeza de disco**: resposta com `partial` e `results`, detalhando etapas que falharam.
+- **Testes**: 17 testes (`node --test`) cobrindo módulos e backup.
+
+### 🧹 v1.4.0 — Correção dos módulos e interface enxuta
+- **Contratos corrigidos**: `/api/status` e o SSE agora entregam carga, temperatura, uptime, swap e percentual de memória que a interface realmente lê.
+- **Serviços e processos**: rotas e formatos alinhados (`active`, `sub`, `description`, `processes`), uma única chamada ao `systemctl` e ações sem shell (fim da injeção de comando).
+- **Módulos que não existiam**: acesso remoto (status/controle de SSH, XRDP, VNC e noVNC) e varredura de disco passaram a responder nos caminhos usados pela interface.
+- **Limpeza segura**: `/tmp` só remove itens com mais de 7 dias; sugestões retornam tamanho, contagem e permissão de limpeza.
+- **Interface**: todos os módulos usam abas, tabelas compactas e botões discretos; o terminal SSH falso e a senha embutida no HTML foram removidos.
+- **Testes**: `npm test` cobre agora todos os módulos, além do backup.
+
+### 🔐 v1.3.0 — Segurança, confiabilidade e agendamento real
+- **Autenticação por token** em toda a API, com tela de login, CORS aberto removido e token persistido em `.panel-token` (`600`).
+- **Destino realmente aplicado**: backups são gravados no destino escolhido (local ou share SMB montado), com validação de caminho, `700` no diretório e checagem de espaço livre.
+- **Processo de backup robusto**: `spawn` sem shell, `stderr` drenado (sem deadlock), cancelamento restrito ao PID do próprio backup, estado persistido em `backup-state.json` e reconciliação após restart.
+- **Verificação e checksum**: `tar -tzf` após a compactação e SHA-256 ao lado do arquivo; falha na verificação remove o backup inválido.
+- **Retenção automática** por destino (padrão 10), com remoção dos arquivos mais antigos e seus checksums.
+- **Agendamento real** com `node-cron`: validação de expressão, edição, `lastRun`/`lastStatus`, destino por agendamento e migração do formato antigo.
+- **Histórico de execuções** na interface, com status, tamanho, duração, checksum e erro.
+- **SMB**: credenciais em arquivos `0600` fora do JSON, montagem automática no boot e shares montados disponíveis como destino.
+- **Testes de API** (`npm test`) cobrindo autenticação, traversal, CRUD, retenção, checksum e execução real de `tar`.
+
+### 🖥️ v1.2.1 — Melhorias no Sistema de Backup & NAS
 - **Barra de Progresso e Taxa de Transferência**: Exibição de barra de progresso animada, tamanho atual do arquivo, taxa de criação em **MB/s** e tempo estimado de conclusão (ETA) durante backups manuais.
 - **Cancelamento com Limpeza Automática**: Botão *"🛑 Cancelar Backup"* que encerra o processo de compactação em segundo plano e remove automaticamente o arquivo `.tar.gz` parcial/incompleto do NAS.
 - **Exclusão de Backups**: Botão *"Excluir"* em cada arquivo listado para remoção definitiva do backup do NAS Synology.

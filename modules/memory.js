@@ -1,36 +1,44 @@
 const express = require('express');
-const { execSync } = require('child_process');
+const fs = require('fs');
 const si = require('systeminformation');
 const router = express.Router();
+
+function memoryPayload(mem) {
+  return {
+    total: mem.total,
+    used: mem.used,
+    available: mem.available,
+    free: mem.free,
+    usagePercent: mem.total ? Number(((mem.used / mem.total) * 100).toFixed(1)) : 0,
+    swapused: mem.swapused || 0,
+    swaptotal: mem.swaptotal || 0
+  };
+}
 
 /**
  * GET /api/memory — Retorna informações de memória
  */
 router.get('/', async (req, res) => {
   try {
-    const mem = await si.mem();
-    res.json({
-      total: mem.total,
-      available: mem.available,
-      used: mem.used,
-      free: mem.free,
-      usedPercent: mem.active ? (mem.used / mem.total * 100).toFixed(2) : 0
-    });
+    res.json({ success: true, mem: memoryPayload(await si.mem()) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 
 /**
- * POST /api/memory/clear-cache — Limpa cache do kernel
+ * POST /api/memory/clear-cache — Limpa cache do kernel (requer root)
  */
 router.post('/clear-cache', async (req, res) => {
   try {
-    execSync('sync');
-    execSync('echo 3 | sudo tee /proc/sys/vm/drop_caches');
-    res.json({ success: true, message: 'Cache liberado com sucesso' });
+    fs.writeFileSync('/proc/sys/vm/drop_caches', '3');
+    const mem = memoryPayload(await si.mem());
+    res.json({ success: true, message: 'Cache do kernel liberado.', mem });
   } catch (err) {
-    res.status(500).json({ error: err.message, success: false });
+    const error = err.code === 'EACCES' || err.code === 'EPERM'
+      ? 'Permissão negada: o painel precisa rodar como root para limpar o cache.'
+      : err.message;
+    res.status(500).json({ success: false, error });
   }
 });
 

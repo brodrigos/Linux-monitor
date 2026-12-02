@@ -3,14 +3,14 @@
 ## Project Overview
 - **Project**: Linux Monitor - Sistema de monitoramento de servidor Linux
 - **Server**: `192.168.1.101:3032`
-- **User**: `rodrigo` / `ro2601bs`
+- **User**: `rodrigo` (acesso por chave SSH; nenhuma senha fica no repositório)
 - **Path**: `/home/rodrigo/Linux-monitor`
 - **PM2 App**: `linux-monitor`
 - **GitHub**: `https://github.com/brodrigos/Linux-monitor.git`
 
 ## Architecture
-- **Framework**: Express.js + Socket.IO
-- **Plugin System**: Modular com `modules/` directory
+- **Framework**: Express.js (HTTP + SSE, sem Socket.IO)
+- **Módulos**: `modules/` registrados explicitamente em `server.js`
 - **Module Pattern**: `{ register, router }` export
 - **Real-time**: Server-Sent Events (SSE) for live metrics
 - **Process Manager**: PM2
@@ -29,23 +29,24 @@ module.exports = {
 ### Active Modules
 | Module | Routes | Description |
 |--------|--------|-------------|
-| `status.js` | `/api/status/`, `/api/status/stream` | System metrics (CPU/RAM/Disk) via `systeminformation` + SSE streaming |
-| `disk.js` | `/api/disk/dir-scan`, `/api/disk/disk-suggestions`, `/api/disk/disk-cleanup` | Directory scanning, cleanup suggestions |
-| `memory.js` | `/api/memory/`, `/api/memory/clear-cache` | Memory stats + kernel cache clearing |
-| `apps.js` | `/api/apps/`, `/api/apps/remove` | Snap package list + removal |
-| `system.js` | `/api/system/services`, `/api/system/service/action`, `/api/system/processes`, `/api/system/process/action` | Systemd services + process management |
-| `backup.js` | `/api/backup/list`, `/api/backup/destinations`, `/api/backup/status`, `/api/backup/start`, `/api/backup/cancel`, `/api/backup/download/:name`, `/api/backup/delete`, `/api/backup/schedule` | Backup management with schedule support |
-| `remote-access.js` | `/api/ssh` | SSH WebSocket placeholder |
-| `plugin-manager.js` | `/api/plugins`, `/api/plugins/:name` | Auto-discovery and registration of modules |
+| `status.js` | `/api/status`, `/api/status/stream` | System metrics (CPU/RAM/Disk) via `systeminformation` + SSE streaming |
+| `disk.js` | `/api/disk/scan`, `/api/disk/suggestions`, `/api/disk/cleanup` | Directory scanning and safe cleanup |
+| `memory.js` | `/api/memory`, `/api/memory/clear-cache` | Memory stats + kernel cache clearing |
+| `apps.js` | `/api/apps`, `/api/apps/remove` | Snap package list + removal |
+| `system.js` | `/api/services`, `/api/service/action`, `/api/processes`, `/api/process/action` | Systemd services + process management |
+| `backup.js` | `/api/backup/*` | Backup, agendamentos e shares SMB |
+| `remote-access.js` | `/api/remote-access/status`, `/api/remote-access/:service/action` | Status/controle de SSH, XRDP, VNC e noVNC |
+| `systemctl.js` | — | Helper compartilhado de `systemctl` (fallback para systemd antigo) |
 
 ## Key Files
-- `server.js` - Main entry point (Express + Socket.IO + PluginManager)
-- `modules/plugin-manager.js` - Plugin auto-discovery system
+- `server.js` - Main entry point (Express + registro explícito dos módulos)
+- `modules/systemctl.js` - Execução de `systemctl` compartilhada
 - `ecosystem.config.js` - PM2 configuration
 - `install.sh` - Automated installation script
 - `DEPLOY-README.md` - Deployment documentation
 - `backup-schedule.json` - Backup schedule configuration
-- `public/app.js` - Frontend application
+- `public/app.js` - Núcleo do frontend (auth, dashboard, tarefas, disco, apps, acesso remoto)
+- `public/backup.js` - Módulo de backup do frontend (usa os helpers de `window.LM`)
 
 ## Recent Fixes (Latest Commits)
 1. **`f506026`** - Fixed missing `res.json()` in system services endpoint
@@ -60,9 +61,10 @@ module.exports = {
 - **Dependencies**: `npm install` required after git pull
 
 ## Known Issues
-- `/api/system/services` can be slow with many services (uses `execSync` per service)
-- `/api/status/stream` is SSE - connections stay open
-- `socket.io` must be installed manually if `node_modules` is cleaned
+- A lista de serviços depende de systemd; em containers aparece "systemd indisponível".
+- Controle de VNC/noVNC exige units systemd próprias (`x11vnc`, `websockify`).
+- Montagem SMB requer root e `cifs-utils`.
+- `/api/status/stream` é SSE; conexões permanecem abertas por aba.
 
 ## Maintenance
 - Check PM2 logs: `pm2 logs linux-monitor --lines 20`
@@ -74,7 +76,7 @@ module.exports = {
 - **Status**: ✅ Online and stable (restarted Dec 1, 2025)
 - **PM2 PID**: 1832638 | **Uptime**: Fresh restart (0 ↺)
 - **Last verified**: All endpoints returning 200 OK
-- **Access**: SSH `rodrigo@192.168.1.101` (senha: `ro2601bs`) — use `plink` ou `sshpass`
+- **Access**: SSH `rodrigo@192.168.1.101` com chave (a senha não fica no repositório) — use `plink` ou `sshpass`
 
 ## Pi Harness (Dec 1, 2025)
 - **Installed**: `@earendil-works/pi-coding-agent@1.7.0` globally on server
@@ -108,8 +110,16 @@ module.exports = {
 ### SSH Access Commands
 ```bash
 # Via plink (PuTTY) — RECOMMENDED
-plink -ssh -pw "ro2601bs" -batch rodrigo@192.168.1.101 "pm2 status linux-monitor"
+plink -ssh -pw "<SENHA>" -batch rodrigo@192.168.1.101 "pm2 status linux-monitor"
 
 # Via sshpass (Windows version)
-"C:\Users\rodsi\AppData\Local\Microsoft\WinGet\Packages\xhcoding.sshpass-win32_Microsoft.Winget.Source_8wekyb3d8bbwe\sshpass.exe" -p "ro2601bs" -k ssh -o StrictHostKeyChecking=no rodrigo@192.168.1.101 "pm2 status linux-monitor"
+"C:\Users\rodsi\AppData\Local\Microsoft\WinGet\Packages\xhcoding.sshpass-win32_Microsoft.Winget.Source_8wekyb3d8bbwe\sshpass.exe" -p "<SENHA>" -k ssh -o StrictHostKeyChecking=no rodrigo@192.168.1.101 "pm2 status linux-monitor"
 ```
+
+## Rodada de 2 dez 2025 — Interface compacta e revisão dos módulos
+- **Desktop**: ícones de 96px em grade fixa de 3 colunas (2 abaixo de 380px de largura), com o nome abaixo do ícone; cards grandes removidos e descrição movida para o `title` (tooltip).
+- **Frontend**: `public/app.js` (núcleo: auth, dashboard, tarefas, disco, apps, acesso remoto) + `public/backup.js`; helpers em `window.LM`, um único `setInterval` de 3 s no backup e login sem recarga redundante de destinos/agendamentos.
+- **Backend**: `modules/plugin-manager.js` removido (registro explícito em `server.js`); novo `modules/systemctl.js` com fallback para systemd antigo; acesso remoto usa `list-unit-files` (`installedUnits`) e `hasUnit()` para casar `xrdp` com `xrdp.service`.
+- **Disco**: mede até 2.000 itens, exibe os 300 maiores com aviso de truncamento, bloqueia `/proc`, `/sys`, `/dev` e subcaminhos; limpeza responde `partial` + `results`.
+- **Testes**: `npm test` = 17/17 (`node --test`).
+- **Limitações do ambiente de teste (sandbox)**: sem systemd/snap, então as listas reais de serviços/apps e as ações XRDP/VNC só foram cobertas com saída simulada; limpeza destrutiva e montagem SMB real não foram executadas.

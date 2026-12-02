@@ -7,64 +7,96 @@
 
 set -e
 
-INSTALL_DIR="/home/rodrigo/Linux-monitor"
-PORT=3032
+INSTALL_DIR="${INSTALL_DIR:-$(cd "$(dirname "$0")" && pwd)}"
+PORT="${PORT:-3032}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/linux-monitor}"
 
 echo "=============================================================================="
-echo "🐧 Instalando Linux-monitor..."
+echo "🐧 Instalando Linux-monitor em $INSTALL_DIR"
 echo "=============================================================================="
 
-# 1. Verificar se Node.js e npm estão instalados
-if ! command -v node &> /dev/null || ! command -v npm &> /dev/null; then
+if [ "$(id -u)" -ne 0 ]; then
+    echo "❌ Execute com sudo: o backup em $BACKUP_DIR e a montagem SMB exigem root."
+    echo "   sudo ./install.sh"
+    exit 1
+fi
+
+# 1. Node.js e npm
+if ! command -v node > /dev/null 2>&1 || ! command -v npm > /dev/null 2>&1; then
     echo "⚠️ Node.js não encontrado. Instalando Node.js LTS..."
-    if command -v apt-get &> /dev/null; then
-        curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
-        sudo apt-get install -y nodejs
-    elif command -v dnf &> /dev/null; then
-        sudo dnf install -y nodejs npm
-    elif command -v pacman &> /dev/null; then
-        sudo pacman -S --noconfirm nodejs npm
+    if command -v apt-get > /dev/null 2>&1; then
+        curl -fsSL https://deb.nodesource.com/setup_lts.x | bash -
+        apt-get install -y nodejs
+    elif command -v dnf > /dev/null 2>&1; then
+        dnf install -y nodejs npm
+    elif command -v pacman > /dev/null 2>&1; then
+        pacman -S --noconfirm nodejs npm
     else
-        echo "❌ Gerenciador de pacotes não suportado automaticamente para Node.js. Instale o Node.js v18+ manualmente."
+        echo "❌ Instale o Node.js v18+ manualmente e rode novamente."
         exit 1
     fi
 fi
 
-echo "✅ Node.js versão: $(node -v)"
-echo "✅ NPM versão: $(npm -v)"
+echo "✅ Node.js: $(node -v) | npm: $(npm -v)"
 
-# 2. Criar diretório de instalação
-if [ "$PWD" != "$INSTALL_DIR" ]; then
-    echo "📁 Copiando arquivos para $INSTALL_DIR..."
-    mkdir -p "$INSTALL_DIR"
-    cp -r . "$INSTALL_DIR/"
-fi
-
+# 2. Dependências do projeto (lockfile preservado)
 cd "$INSTALL_DIR"
-
-# 3. Instalar dependências
-echo "📦 Instalando dependências npm..."
-npm install --production
-
-# 4. Configurar e iniciar via PM2 (se disponível) ou Systemd
-if command -v pm2 &> /dev/null; then
-    echo "🚀 Configurando PM2..."
-    pm2 delete linux-monitor 2>/dev/null || true
-    pm2 start ecosystem.config.js
-    pm2 save
-    echo "✅ Linux-monitor iniciado via PM2 na porta $PORT."
+if [ -f package-lock.json ]; then
+    npm ci --omit=dev --no-audit --no-fund
 else
-    echo "⚙️ PM2 não encontrado. Instalando PM2 globalmente..."
-    sudo npm install -g pm2
-    pm2 start ecosystem.config.js
-    pm2 save
-    echo "✅ Linux-monitor iniciado via PM2 na porta $PORT."
+    npm install --omit=dev --no-audit --no-fund
 fi
 
-# Obter IP local para exibição
-LOCAL_IP=$(hostname -I | awk '{print $1}')
+# 3. Diretório de backup restrito e cifs-utils (montagem SMB)
+mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
 
+if ! command -v mount.cifs > /dev/null 2>&1 && [ ! -x /sbin/mount.cifs ] && [ ! -x /usr/sbin/mount.cifs ]; then
+    echo "📦 Instalando cifs-utils (necessário para compartilhamentos SMB)..."
+    if command -v apt-get > /dev/null 2>&1; then
+        apt-get install -y cifs-utils || true
+    elif command -v dnf > /dev/null 2>&1; then
+        dnf install -y cifs-utils || true
+    elif command -v pacman > /dev/null 2>&1; then
+        pacman -S --noconfirm cifs-utils || true
+    fi
+fi
+
+# 4. Serviço systemd rodando como root (backup + mount SMB)
+if command -v systemctl > /dev/null 2>&1; then
+    echo "🚀 Configurando serviço systemd..."
+    cat > /etc/systemd/system/linux-monitor.service <<EOF
+[Unit]
+Description=Linux-monitor
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=$INSTALL_DIR
+ExecStart=$(command -v node) server.js
+Environment=PORT=$PORT
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+    systemctl daemon-reload
+    systemctl enable --now linux-monitor
+    SERVICE_STATUS=$(systemctl is-active linux-monitor || true)
+    echo "✅ Serviço: $SERVICE_STATUS (journalctl -u linux-monitor -f para logs)"
+else
+    echo "⚠️ systemd não encontrado. Inicie manualmente como root:"
+    echo "   sudo PORT=$PORT node $INSTALL_DIR/server.js"
+fi
+
+LOCAL_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo "=============================================================================="
-echo "🎉 Instalação concluída com sucesso!"
-echo "📡 Acesse o painel em: http://$LOCAL_IP:$PORT ou http://192.168.1.101:$PORT"
+echo "🎉 Instalação concluída!"
+echo "📡 Painel: http://${LOCAL_IP:-localhost}:$PORT"
+echo "🔑 Token de acesso: $INSTALL_DIR/.panel-token"
+echo "   (ou defina PANEL_TOKEN no serviço para usar um token fixo)"
+echo "💾 Backups em: $BACKUP_DIR (retenção padrão: 10 por destino)"
 echo "=============================================================================="

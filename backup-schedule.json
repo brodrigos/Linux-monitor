@@ -2,7 +2,7 @@
   {
     "id": "1794583887569",
     "name": "bck teste",
-    "cronExpression": "5,10,45",
+    "cronExpression": "45 10 * * 5",
     "enabled": true,
     "createdAt": "2026-11-13T15:31:27.569Z",
     "lastRun": "2026-11-13T16:19:31.132Z"

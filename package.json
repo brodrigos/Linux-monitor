@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "test": "node --test"
   },
   "keywords": [
     "linux",
@@ -21,10 +22,8 @@
   "author": "Brodrigos",
   "license": "MIT",
   "dependencies": {
-    "cors": "^2.8.5",
     "express": "^4.19.2",
-    "node-pty": "^1.0.0",
-    "systeminformation": "^5.22.11",
-    "ws": "^8.16.0"
+    "node-cron": "^3.0.3",
+    "systeminformation": "^5.22.11"
   }
 }

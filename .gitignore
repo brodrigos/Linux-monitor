@@ -1,5 +1,9 @@
 # Dependencies
 node_modules/
+.panel-token
+backup-state.json
+backup-shares.json
+smb-credentials/
 package-lock.json
 
 # Build / deployment artifacts

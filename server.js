@@ -1,71 +1,97 @@
 const express = require('express');
-const cors = require('cors');
 const http = require('http');
-const { Server } = require('socket.io');
-const { spawn } = require('child_process');
-const PluginManager = require('./modules/plugin-manager');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+
+const DATA_DIR = process.env.DATA_DIR || __dirname;
+const PORT = Number(process.env.PORT) || 3032;
+const HOST = process.env.HOST || '0.0.0.0';
+const TOKEN_FILE = path.join(DATA_DIR, '.panel-token');
+
+function loadOrCreateToken() {
+  if (process.env.PANEL_TOKEN) return process.env.PANEL_TOKEN.trim();
+
+  try {
+    const stored = fs.readFileSync(TOKEN_FILE, 'utf-8').trim();
+    if (stored) return stored;
+  } catch {
+    // Arquivo ainda não existe
+  }
+
+  const token = crypto.randomBytes(24).toString('hex');
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(TOKEN_FILE, `${token}\n`, { mode: 0o600 });
+  try {
+    fs.chmodSync(TOKEN_FILE, 0o600);
+  } catch {
+    // Ignorar
+  }
+  console.log(`[auth] Token de acesso criado em ${TOKEN_FILE}`);
+  return token;
+}
+
+const AUTH_TOKEN = loadOrCreateToken();
+
+function tokenFromRequest(req) {
+  const header = req.get('authorization') || '';
+  if (header.toLowerCase().startsWith('bearer ')) return header.slice(7).trim();
+  if (typeof req.query.token === 'string') return req.query.token;
+  return '';
+}
+
+function tokensMatch(provided) {
+  if (!provided) return false;
+  const a = Buffer.from(String(provided));
+  const b = Buffer.from(AUTH_TOKEN);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: '*' }
+
+app.disable('x-powered-by');
+app.use(express.json({ limit: '1mb' }));
+
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'no-referrer');
+  next();
 });
 
-// Middlewares
-app.use(cors());
-app.use(express.json());
-app.use(express.static('public'));
+// Autenticação por token em toda a API. O frontend guarda o token e envia via
+// header Authorization; links de download e EventSource usam ?token=.
+app.use('/api', (req, res, next) => {
+  if (!tokensMatch(tokenFromRequest(req))) {
+    return res.status(401).json({ success: false, error: 'Token de acesso inválido ou ausente' });
+  }
+  next();
+});
 
-// Plugin manager
-PluginManager.register(app);
+app.get('/api/auth/verify', (req, res) => {
+  res.json({ success: true });
+});
 
-// Auto-discover plugins
-app.plugins.discoverAndRegister(__dirname + '/modules');
+app.use(express.static(path.join(__dirname, 'public')));
 
-// WebSocket SSH
-io.on('connection', (socket) => {
-  let ssh;
+// Módulos registrados explicitamente: ordem determinística e erro visível
+// se algum módulo estiver quebrado.
+const MODULES = ['status', 'system', 'apps', 'disk', 'memory', 'backup', 'remote-access'];
+for (const name of MODULES) {
+  require(`./modules/${name}`).register(app);
+}
 
-  socket.on('ssh', (data) => {
-    const { command, type } = data;
-
-    if (type === 'init') {
-      ssh = spawn('ssh', [
-        '-o', 'StrictHostKeyChecking=no',
-        '-o', 'UserKnownHostsFile=/dev/null',
-        data.user + '@' + data.host
-      ], {
-        stdio: ['pipe', 'pipe', 'pipe']
-      });
-
-      ssh.stdin.write(command + '\n');
-
-      ssh.stdout.on('data', (data) => {
-        socket.emit('ssh-output', data.toString());
-      });
-
-      ssh.stderr.on('data', (data) => {
-        socket.emit('ssh-error', data.toString());
-      });
-
-      ssh.on('close', (code) => {
-        socket.emit('ssh-close', { code });
-      });
-    }
-
-    if (ssh && type === 'exec') {
-      ssh.stdin.write(command + '\n');
+function start() {
+  server.listen(PORT, HOST, () => {
+    console.log(`Linux-monitor server running on http://${HOST}:${PORT}`);
+    if (!process.env.PANEL_TOKEN) {
+      console.log(`[auth] Use o token em ${TOKEN_FILE} para entrar no painel`);
     }
   });
+}
 
-  socket.on('disconnect', () => {
-    if (ssh) {
-      ssh.kill();
-    }
-  });
-});
+if (require.main === module) {
+  start();
+}
 
-// Serve index
-server.listen(3032, () => {
-  console.log('Linux-monitor server running on port 3032');
-});
+module.exports = { app, server, start };
