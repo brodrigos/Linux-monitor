@@ -36,15 +36,17 @@
       </div>
       <div class="badge" id="os-val">OS: —</div>
       <div class="badge" id="uptime-val">Uptime: —</div>
+      <button class="btn ghost theme-trigger" onclick="openThemeModal()" title="Cor de destaque e fundo do desktop">🎨 Personalizar</button>
     </div>
   </header>
 
   <main class="desktop-main">
     <!-- DESKTOP -->
     <div id="desktop-view" class="view-section active">
-      <div class="desktop-welcome">
-        <h2>Área de trabalho do sistema</h2>
-        <p>Escolha um módulo para monitorar e administrar o servidor.</p>
+      <div id="desktop-backdrop" class="desktop-backdrop bg-aurora" aria-hidden="true">
+        <span class="backdrop-layer layer-a"></span>
+        <span class="backdrop-layer layer-b"></span>
+        <span class="backdrop-scrim"></span>
       </div>
 
       <div class="desktop-grid">
@@ -648,6 +650,43 @@
     </div>
   </div>
 
+  <!-- Personalização (tema e fundo) -->
+  <div id="theme-modal" class="modal" style="display: none;">
+    <div class="modal-content narrow">
+      <div class="modal-header">
+        <h2>Personalização</h2>
+        <button class="btn ghost" onclick="closeThemeModal()">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <div class="theme-section">
+          <div class="theme-section-head">
+            <h3>Cor de destaque</h3>
+            <span class="muted">Aplicada em todos os módulos</span>
+          </div>
+          <div class="theme-swatches" id="theme-swatches"></div>
+        </div>
+
+        <div class="theme-section">
+          <div class="theme-section-head">
+            <h3>Fundo do desktop</h3>
+            <span class="muted">Aparece apenas na tela principal</span>
+          </div>
+          <div class="theme-backgrounds" id="theme-backgrounds"></div>
+          <div class="theme-upload">
+            <label class="btn ghost theme-upload-btn" for="theme-upload-input">⬆ Enviar imagem</label>
+            <input type="file" id="theme-upload-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <span class="muted" id="theme-upload-hint">JPG, PNG ou WebP até 8 MB</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn ghost" onclick="resetTheme()">Restaurar padrão</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="theme.js"></script>
   <script src="app.js"></script>
   <script src="backup.js"></script>
 </body>

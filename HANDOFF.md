@@ -47,6 +47,8 @@ module.exports = {
 - `backup-schedule.json` - Backup schedule configuration
 - `public/app.js` - Núcleo do frontend (auth, dashboard, tarefas, disco, apps, acesso remoto)
 - `public/backup.js` - Módulo de backup do frontend (usa os helpers de `window.LM`)
+- `public/theme.js` - Personalização do painel (cor de destaque e fundo do desktop)
+- `public/backgrounds/` - Papéis de parede usados como presets de fundo
 
 ## Recent Fixes (Latest Commits)
 1. **`f506026`** - Fixed missing `res.json()` in system services endpoint
@@ -123,3 +125,13 @@ plink -ssh -pw "<SENHA>" -batch rodrigo@192.168.1.101 "pm2 status linux-monitor"
 - **Disco**: mede até 2.000 itens, exibe os 300 maiores com aviso de truncamento, bloqueia `/proc`, `/sys`, `/dev` e subcaminhos; limpeza responde `partial` + `results`.
 - **Testes**: `npm test` = 17/17 (`node --test`).
 - **Limitações do ambiente de teste (sandbox)**: sem systemd/snap, então as listas reais de serviços/apps e as ações XRDP/VNC só foram cobertas com saída simulada; limpeza destrutiva e montagem SMB real não foram executadas.
+
+## Rodada de 2 dez 2025 — Personalização (temas, fundos animados e upload)
+- **Desktop**: removida a saudação ("Área de trabalho do sistema" + subtítulo) acima dos ícones; a grade de 3 colunas começa direto abaixo da barra superior.
+- **Tema**: novo `public/theme.js` troca `--accent-cyan` e o novo `--accent-rgb` no `:root`, então a cor de destaque vale em todos os módulos (títulos, abas, botões, barras, foco dos ícones) e é aplicada antes do login, sem piscar o fundo.
+- **Fundos**: camada fixa `#desktop-backdrop` dentro de `#desktop-view` — aparece só na tela principal, pois o `display: none` do módulo esconde o fundo. `bg-aurora` é o padrão (duas camadas de gradientes desfocados animadas) e `bg-fluxo` é a variante com gradiente em deslocamento; `prefers-reduced-motion` desliga as animações.
+- **Presets de imagem**: `public/backgrounds/montanhas.jpg`, `abstrato.jpg` e `cidade.jpg` (gerados para o projeto, ~32–48 KB) aplicados via `has-image` + `background-image`, com véu escuro (`backdrop-scrim`) para manter a leitura dos rótulos.
+- **Upload**: imagem de até 8 MB (JPG/PNG/WebP) é lida com `FileReader`, redesenhada em canvas com largura máxima de 1600 px e convertida em JPEG; se o `localStorage` estourar, tenta 1280 px e 1024 px antes de avisar, revertendo o tema anterior.
+- **Interface**: botão "🎨 Personalizar" na barra superior abre o modal com 6 swatches, 5 cartões de fundo (2 animados + 3 imagens), cartão "Sua imagem" quando houver upload e "Restaurar padrão". Estado em `localStorage['linux-monitor-theme']` (`{ accent, background, customImage }`).
+- **Testes**: `npm test` = 17/17; conferido no navegador em 1440×900 e 420×820 (sem overflow no modal), com troca de cor refletida no módulo Hardware e fundo ausente nos módulos.
+- **Limitações**: o upload e os presets foram exercitados apenas no Chromium do preview; Safari/Firefox e arquivos acima de 8 MB não foram testados.

@@ -17,6 +17,11 @@ Um painel moderno, leve e em tempo real para monitorar recursos de hardware e se
   - **Processos em Execução**: Tabela interativa dos processos ordenados por consumo de CPU/Memória, com busca por nome/PID e botão para finalizar processos (`Kill`).
 - **⚡ Tempo Real (Live Stream)**:
   - Atualização automática via Server-Sent Events (SSE) sem sobrecarregar o servidor.
+- **🎨 Personalização (tema e fundo)**:
+  - **Cor de destaque**: seis paletas (ciano, azul, verde, violeta, âmbar e rosa) aplicadas a todos os módulos — títulos, abas ativas, botões, barras e foco.
+  - **Fundo do desktop**: "Aurora" animada em CSS é o padrão, com a variante "Fluxo" e os papéis de parede Montanhas, Abstrato e Cidade em `public/backgrounds/`.
+  - **Upload de imagem**: JPG/PNG/WebP até 8 MB, redimensionada no navegador e salva junto com o tema no `localStorage`.
+  - A cor acompanha o usuário em todos os módulos; o fundo aparece apenas na tela principal. Botão **🎨 Personalizar** na barra superior (trocar cor, escolher fundo, enviar imagem ou restaurar o padrão).
 
 ---
 
@@ -129,7 +134,15 @@ Distribuído sob a licença MIT. Desenvolvido por [Brodrigos](https://github.com
 
 ## 📋 Changelog & Histórico de Versões
 
-### 🖥️ v1.5.0 (Versão Atual) — Desktop compacto e revisão dos módulos
+### 🎨 v1.6.0 (Versão Atual) — Personalização: temas e fundos
+- **Tema de cores**: seis cores de destaque (ciano, azul, verde, violeta, âmbar e rosa) que trocam `--accent-cyan`/`--accent-rgb` no `:root` e valem para todos os módulos — títulos, abas ativas, botões, barras de progresso e foco.
+- **Fundo animado padrão**: "Aurora" (gradientes desfocados em movimento lento) e a variante "Fluxo", em CSS puro; as animações são desligadas com `prefers-reduced-motion`.
+- **Papéis de parede**: presets Montanhas, Abstrato e Cidade em `public/backgrounds/`, com véu escuro para manter a leitura dos ícones.
+- **Upload de imagem**: JPG/PNG/WebP até 8 MB; a imagem é redimensionada no navegador (máx. 1600 px) e guardada no `localStorage`, com novas tentativas em 1280/1024 px se o espaço acabar.
+- **Escopo**: a cor acompanha o usuário em todos os módulos; o fundo aparece apenas na tela principal. Tudo fica em `localStorage['linux-monitor-theme']` e é restaurado ao abrir o painel.
+- **Interface**: botão "🎨 Personalizar" na barra superior, com seletor de cor, cartões de fundo, envio de arquivo e "Restaurar padrão"; a saudação que ficava acima dos ícones foi removida.
+
+### 🖥️ v1.5.0 — Desktop compacto e revisão dos módulos
 - **Área de trabalho em grade**: os cards grandes deram lugar a ícones de 96px com o nome logo abaixo, em grade de 3 colunas (2 em telas estreitas); a descrição de cada módulo aparece apenas no tooltip.
 - **Frontend dividido**: `public/app.js` (núcleo) e `public/backup.js` (backup), com helpers compartilhados em `window.LM`, um único poll de 3 s no backup e sem recarregar destinos/agendamentos a cada login.
 - **Registro explícito de módulos**: `modules/plugin-manager.js` foi removido; `server.js` registra cada módulo diretamente.
