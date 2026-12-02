@@ -2,6 +2,8 @@
 
 Um painel moderno, leve e em tempo real para monitorar recursos de hardware e serviços do sistema em **qualquer distribuição Linux** (Ubuntu, Debian, Fedora, Arch, CentOS, Alpine, etc.).
 
+![Tela principal do Linux-monitor](docs/desktop.png)
+
 ---
 
 ## 🚀 Funcionalidades
