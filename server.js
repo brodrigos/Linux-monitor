@@ -31,7 +31,12 @@ function loadOrCreateToken() {
   return token;
 }
 
-const AUTH_TOKEN = loadOrCreateToken();
+// PANEL_AUTH=off desativa o token por completo (rede confiável, uso local).
+// Nesse modo o painel fica aberto para qualquer um que alcance a porta.
+const AUTH_DISABLED = ['off', 'disabled', 'none', 'false', '0', 'no']
+  .includes(String(process.env.PANEL_AUTH || '').trim().toLowerCase());
+
+const AUTH_TOKEN = AUTH_DISABLED ? '' : loadOrCreateToken();
 
 function tokenFromRequest(req) {
   const header = req.get('authorization') || '';
@@ -62,6 +67,7 @@ app.use((req, res, next) => {
 // Autenticação por token em toda a API. O frontend guarda o token e envia via
 // header Authorization; links de download e EventSource usam ?token=.
 app.use('/api', (req, res, next) => {
+  if (AUTH_DISABLED) return next();
   if (!tokensMatch(tokenFromRequest(req))) {
     return res.status(401).json({ success: false, error: 'Token de acesso inválido ou ausente' });
   }
@@ -69,7 +75,7 @@ app.use('/api', (req, res, next) => {
 });
 
 app.get('/api/auth/verify', (req, res) => {
-  res.json({ success: true });
+  res.json({ success: true, authDisabled: AUTH_DISABLED });
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
@@ -84,7 +90,9 @@ for (const name of MODULES) {
 function start() {
   server.listen(PORT, HOST, () => {
     console.log(`Linux-monitor server running on http://${HOST}:${PORT}`);
-    if (!process.env.PANEL_TOKEN) {
+    if (AUTH_DISABLED) {
+      console.warn('[auth] AUTENTICAÇÃO DESATIVADA (PANEL_AUTH=off) — o painel está aberto para qualquer um que alcance esta porta.');
+    } else if (!process.env.PANEL_TOKEN) {
       console.log(`[auth] Use o token em ${TOKEN_FILE} para entrar no painel`);
     }
   });

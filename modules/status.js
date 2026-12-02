@@ -1,6 +1,99 @@
 const express = require('express');
+const fs = require('fs');
 const si = require('systeminformation');
 const router = express.Router();
+
+// Ícones disponíveis em public/distros/. O servidor escolhe a chave a partir
+// de /etc/os-release, então o frontend só precisa montar distros/<chave>.svg.
+const DISTRO_ICONS = new Set([
+  'ubuntu', 'debian', 'fedora', 'opensuse', 'archlinux', 'alpinelinux', 'centos',
+  'redhat', 'rockylinux', 'almalinux', 'linuxmint', 'manjaro', 'kalilinux',
+  'raspberrypi', 'gentoo', 'nixos', 'voidlinux', 'slackware', 'zorin',
+  'elementary', 'popos', 'deepin', 'endeavouros', 'solus', 'linux'
+]);
+
+// IDs de /etc/os-release (e derivados) que usam o ícone da distro base.
+const DISTRO_ALIASES = {
+  arch: 'archlinux',
+  endeavouros: 'endeavouros',
+  garuda: 'archlinux',
+  artix: 'archlinux',
+  cachyos: 'archlinux',
+  arcolinux: 'archlinux',
+  rhel: 'redhat',
+  ol: 'redhat',
+  amzn: 'redhat',
+  'centos-stream': 'centos',
+  'opensuse-leap': 'opensuse',
+  'opensuse-tumbleweed': 'opensuse',
+  suse: 'opensuse',
+  sles: 'opensuse',
+  alpine: 'alpinelinux',
+  void: 'voidlinux',
+  kali: 'kalilinux',
+  parrot: 'debian',
+  devuan: 'debian',
+  mx: 'debian',
+  raspbian: 'raspberrypi',
+  pop: 'popos',
+  'elementary-os': 'elementary',
+  'linux-mint': 'linuxmint',
+  nobara: 'fedora',
+  bazzite: 'fedora',
+  ultramarine: 'fedora'
+};
+
+let osReleaseCache = null;
+
+function readOsRelease() {
+  if (osReleaseCache) return osReleaseCache;
+
+  const info = { id: '', like: [], name: '' };
+  try {
+    const raw = fs.readFileSync('/etc/os-release', 'utf-8');
+    for (const line of raw.split('\n')) {
+      const match = line.match(/^([A-Z_]+)=(.*)$/);
+      if (!match) continue;
+      const value = match[2].trim().replace(/^"(.*)"$/, '$1');
+      if (match[1] === 'ID') info.id = value.toLowerCase();
+      else if (match[1] === 'ID_LIKE') info.like = value.toLowerCase().split(/\s+/).filter(Boolean);
+      else if (match[1] === 'NAME' && !info.name) info.name = value;
+    }
+  } catch {
+    // Sem /etc/os-release: cai no ícone genérico do Linux
+  }
+
+  osReleaseCache = info;
+  return info;
+}
+
+/**
+ * Escolhe o ícone da distro a partir de um /etc/os-release já lido: ID exato,
+ * alias de derivados, ID_LIKE e, por último, o nome da distro (ex.: "openSUSE
+ * Leap"). Função pura para ser testável. Fallback: linux (Tux).
+ */
+function resolveDistroIcon(release, distroName) {
+  const info = release || {};
+  const like = Array.isArray(info.like) ? info.like : [];
+  const candidates = [String(info.id || '').toLowerCase(), ...like].filter(Boolean);
+
+  for (const candidate of candidates) {
+    const alias = DISTRO_ALIASES[candidate];
+    if (alias) return alias;
+    if (DISTRO_ICONS.has(candidate)) return candidate;
+  }
+
+  const haystack = `${info.id || ''} ${like.join(' ')} ${info.name || ''} ${distroName || ''}`.toLowerCase();
+  for (const icon of DISTRO_ICONS) {
+    if (icon !== 'linux' && haystack.includes(icon)) return icon;
+  }
+
+  return 'linux';
+}
+
+function distroIcon(distroName) {
+  return resolveDistroIcon(readOsRelease(), distroName);
+}
 
 function round(value, digits = 1) {
   const number = Number(value);
@@ -35,6 +128,8 @@ async function collectStatus() {
       hostname: osInfo.hostname,
       platform: osInfo.platform,
       distro: osInfo.distro,
+      distroId: readOsRelease().id || '',
+      distroIcon: distroIcon(osInfo.distro),
       release: osInfo.release,
       kernel: osInfo.kernel,
       arch: osInfo.arch,
@@ -123,5 +218,8 @@ module.exports = {
     app.use('/api/status', router);
   },
   router,
-  collectStatus
+  collectStatus,
+  distroIcon,
+  resolveDistroIcon,
+  distroIcons: Array.from(DISTRO_ICONS)
 };

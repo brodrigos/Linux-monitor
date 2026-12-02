@@ -22,6 +22,8 @@ Um painel moderno, leve e em tempo real para monitorar recursos de hardware e se
   - **Fundo do desktop**: "Aurora" animada em CSS é o padrão, com a variante "Fluxo" e os papéis de parede Montanhas, Abstrato e Cidade em `public/backgrounds/`.
   - **Upload de imagem**: JPG/PNG/WebP até 8 MB, redimensionada no navegador e salva junto com o tema no `localStorage`.
   - A cor acompanha o usuário em todos os módulos; o fundo aparece apenas na tela principal. Botão **🎨 Personalizar** na barra superior (trocar cor, escolher fundo, enviar imagem ou restaurar o padrão).
+- **🐧 Ícone da distribuição**:
+  - A barra superior mostra a logo da distro detectada em `/etc/os-release` (Ubuntu, Debian, Fedora, openSUSE, Arch, Alpine, CentOS, Red Hat, Rocky, Alma, Mint, Manjaro, Kali, Raspberry Pi, Gentoo, NixOS, Void, Slackware, Zorin, elementary, Pop!_OS, deepin, EndeavourOS e Solus) e usa a mesma imagem como favicon; distros desconhecidas caem no Tux.
 
 ---
 
@@ -78,6 +80,20 @@ Abra no navegador:
 
 O painel exige um **token de acesso**. Na primeira execução ele é gerado em `.panel-token` (permissão `600`) no diretório do projeto. Informe-o na tela de login; o token fica no `localStorage` do navegador. Para usar um token fixo (containers, automação), defina `PANEL_TOKEN`.
 
+Para **desativar o token**, inicie com `PANEL_AUTH=off`, de preferência escutando só na própria máquina:
+
+```bash
+sudo PANEL_AUTH=off HOST=127.0.0.1 PORT=3032 node server.js
+```
+
+Nesse modo o painel abre direto, a API responde sem `Authorization` e o log avisa. **Atenção:** sem token, **qualquer um que alcance a porta** pode usar *todas* as ações do painel, inclusive as destrutivas — encerrar processos, limpar disco, remover aplicativos e criar/remover backups e compartilhamentos SMB. Use apenas em rede confiável, restrito a `HOST=127.0.0.1` (acesse por túnel SSH) ou com a porta bloqueada no firewall, por exemplo:
+
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 3032 proto tcp
+```
+
+Nunca exponha esse modo na internet. Sem `PANEL_AUTH` o padrão continua exigindo token.
+
 Todas as rotas `/api` exigem `Authorization: Bearer <token>` ou `?token=<token>` (usado por links de download e pelo EventSource).
 
 ### Variáveis de ambiente
@@ -87,6 +103,7 @@ Todas as rotas `/api` exigem `Authorization: Bearer <token>` ou `?token=<token>`
 | `PORT` | `3032` | Porta HTTP |
 | `HOST` | `0.0.0.0` | Interface de escuta |
 | `PANEL_TOKEN` | gerado em `.panel-token` | Token de acesso |
+| `PANEL_AUTH` | `on` | `off` desativa o token e abre o painel (inclusive as ações destrutivas) |
 | `DATA_DIR` | raiz do projeto | Onde ficam estado, agendamentos, shares e token |
 | `BACKUP_DIR` | `/var/backups/linux-monitor` | Destino local dos backups (criado com `700`) |
 | `BACKUP_PATHS` | `/etc,/home` | Caminhos incluídos no backup |
@@ -134,7 +151,14 @@ Distribuído sob a licença MIT. Desenvolvido por [Brodrigos](https://github.com
 
 ## 📋 Changelog & Histórico de Versões
 
-### 🎨 v1.6.0 (Versão Atual) — Personalização: temas e fundos
+### 🧩 v1.7.0 (Versão Atual) — Ícone da distro e acesso sem token
+- **Ícone da distro**: a barra superior identifica a distribuição por `/etc/os-release` (`ID`, `ID_LIKE` e derivados) e troca a logo e o favicon para o ícone correspondente em `public/distros/` (25 distros; fallback no Tux).
+- **Token opcional**: `PANEL_AUTH=off` desativa a autenticação por completo — a API responde sem `Authorization`, o frontend pula a tela de login e o log avisa do risco.
+- **Barra superior enxuta**: removida a linha "Desktop principal" abaixo do nome; ficam só o título e o ícone da distro.
+- **Testes**: `test/distro.test.js` cobre ID, `ID_LIKE`, nome e aliases (`arch`, `pop`, `centos-stream`, `rhel`, `raspbian`…) e confere que os 25 SVGs existem; `test/auth-off.test.js` sobe o servidor com `PANEL_AUTH=off` e valida `authDisabled`, API sem `Authorization` e ausência de `.panel-token`.
+- **Aviso**: o README destaca que `PANEL_AUTH=off` libera também as ações destrutivas (processos, disco, apps, backup e SMB), recomendando `HOST=127.0.0.1` ou uma regra de firewall.
+
+### 🎨 v1.6.0 — Personalização: temas e fundos
 - **Tema de cores**: seis cores de destaque (ciano, azul, verde, violeta, âmbar e rosa) que trocam `--accent-cyan`/`--accent-rgb` no `:root` e valem para todos os módulos — títulos, abas ativas, botões, barras de progresso e foco.
 - **Fundo animado padrão**: "Aurora" (gradientes desfocados em movimento lento) e a variante "Fluxo", em CSS puro; as animações são desligadas com `prefers-reduced-motion`.
 - **Papéis de parede**: presets Montanhas, Abstrato e Cidade em `public/backgrounds/`, com véu escuro para manter a leitura dos ícones.

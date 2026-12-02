@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Linux-monitor</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐧</text></svg>">
+  <link rel="icon" id="brand-favicon" type="image/svg+xml" href="distros/linux.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,10 +23,12 @@
   <!-- Top System Bar -->
   <header class="sys-topbar">
     <div class="logo-area" onclick="showDesktop()">
-      <div class="logo-icon">🐧</div>
+      <div class="logo-icon">
+        <img id="brand-icon" src="distros/linux.svg" alt="Ícone da distribuição"
+             onerror="this.onerror=null;this.src='distros/linux.svg'">
+      </div>
       <div class="logo-title">
         <h1>Linux-monitor</h1>
-        <span id="desktop-status-text">Desktop principal</span>
       </div>
     </div>
     <div class="server-badges">

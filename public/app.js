@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==================== AUTENTICAÇÃO ====================
   const AUTH_TOKEN_KEY = 'linux-monitor-token';
   let authToken = localStorage.getItem(AUTH_TOKEN_KEY) || '';
+  // Verdadeiro quando o servidor roda com PANEL_AUTH=off (sem token).
+  let authDisabled = false;
 
   function showAuthGate(message) {
     const gate = document.getElementById('auth-gate');
@@ -16,6 +18,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (gate) gate.style.display = 'none';
   }
 
+  async function verifyAuth(token) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await fetch('/api/auth/verify', { headers });
+    if (!res.ok) throw new Error('inválido');
+    const data = await res.json().catch(() => ({}));
+    authDisabled = data.authDisabled === true;
+    return data;
+  }
+
   window.submitAuthToken = async function() {
     const input = document.getElementById('auth-token-input');
     const error = document.getElementById('auth-error');
@@ -27,8 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      const res = await fetch('/api/auth/verify', { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) throw new Error('inválido');
+      await verifyAuth(token);
       localStorage.setItem(AUTH_TOKEN_KEY, token);
       authToken = token;
       if (input) input.value = '';
@@ -68,9 +78,12 @@ document.addEventListener('DOMContentLoaded', () => {
       eventSource.close();
       eventSource = null;
     }
-    if (!authToken) return;
+    if (!authToken && !authDisabled) return;
 
-    eventSource = new EventSource(`/api/status/stream?token=${encodeURIComponent(authToken)}`);
+    const streamUrl = authToken
+      ? `/api/status/stream?token=${encodeURIComponent(authToken)}`
+      : '/api/status/stream';
+    eventSource = new EventSource(streamUrl);
     eventSource.onmessage = event => {
       try {
         updateDashboard(JSON.parse(event.data));
@@ -99,24 +112,27 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function initAuth() {
-    if (!authToken) {
-      showAuthGate('Informe o token para acessar o painel.');
-      return;
+    if (authToken) {
+      try {
+        await verifyAuth(authToken);
+        await onAuthenticated();
+        return;
+      } catch {
+        authToken = '';
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+      }
     }
 
+    // Sem token válido: só entra direto quando o servidor está com PANEL_AUTH=off.
     try {
-      const res = await fetch('/api/auth/verify', { headers: { Authorization: `Bearer ${authToken}` } });
-      if (!res.ok) {
-        if (res.status === 401) {
-          authToken = '';
-          localStorage.removeItem(AUTH_TOKEN_KEY);
-        }
-        throw new Error('inválido');
-      }
+      await verifyAuth('');
       await onAuthenticated();
+      return;
     } catch {
-      showAuthGate('Token inválido. Informe o token novamente.');
+      // Precisa de token
     }
+
+    showAuthGate('Informe o token para acessar o painel.');
   }
 
   // ==================== HELPERS ====================
@@ -189,7 +205,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.showDesktop = function() {
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
     document.getElementById('desktop-view').classList.add('active');
-    document.getElementById('desktop-status-text').textContent = 'Desktop principal';
   };
 
   window.openModule = function(moduleId) {
@@ -198,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!target) return;
 
     target.classList.add('active');
-    document.getElementById('desktop-status-text').textContent = MODULE_TITLES[moduleId] || 'Módulo';
 
     if (moduleId === 'tasks-module') {
       loadServices();
@@ -225,9 +239,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  // Ícone do sistema: reflete a distro instalada (Ubuntu, Fedora, openSUSE...).
+  let currentDistroIcon = 'linux';
+
+  function applyDistroBrand(os) {
+    const key = os && typeof os.distroIcon === 'string' ? os.distroIcon : 'linux';
+    if (!/^[a-z0-9-]{2,24}$/.test(key) || key === currentDistroIcon) return;
+    currentDistroIcon = key;
+
+    const src = `distros/${key}.svg`;
+    const icon = document.getElementById('brand-icon');
+    if (icon) icon.src = src;
+    const favicon = document.getElementById('brand-favicon');
+    if (favicon) favicon.href = src;
+  }
+
   function updateDashboard(data) {
     if (!data || !data.os) return;
 
+    applyDistroBrand(data.os);
     document.getElementById('hostname-val').textContent = data.os.hostname || 'Linux';
     document.getElementById('os-val').textContent = [data.os.distro, data.os.release].filter(Boolean).join(' ') || '—';
     document.getElementById('uptime-val').textContent = `Uptime: ${formatUptime(data.os.uptime)}`;

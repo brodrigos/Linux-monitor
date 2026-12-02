@@ -49,6 +49,7 @@ module.exports = {
 - `public/backup.js` - Módulo de backup do frontend (usa os helpers de `window.LM`)
 - `public/theme.js` - Personalização do painel (cor de destaque e fundo do desktop)
 - `public/backgrounds/` - Papéis de parede usados como presets de fundo
+- `public/distros/` - Ícones das distribuições (simple-icons, CC0) usados no logo e no favicon
 
 ## Recent Fixes (Latest Commits)
 1. **`f506026`** - Fixed missing `res.json()` in system services endpoint
@@ -135,3 +136,10 @@ plink -ssh -pw "<SENHA>" -batch rodrigo@192.168.1.101 "pm2 status linux-monitor"
 - **Interface**: botão "🎨 Personalizar" na barra superior abre o modal com 6 swatches, 5 cartões de fundo (2 animados + 3 imagens), cartão "Sua imagem" quando houver upload e "Restaurar padrão". Estado em `localStorage['linux-monitor-theme']` (`{ accent, background, customImage }`).
 - **Testes**: `npm test` = 17/17; conferido no navegador em 1440×900 e 420×820 (sem overflow no modal), com troca de cor refletida no módulo Hardware e fundo ausente nos módulos.
 - **Limitações**: o upload e os presets foram exercitados apenas no Chromium do preview; Safari/Firefox e arquivos acima de 8 MB não foram testados.
+
+## Rodada de 2 dez 2025 — Ícone da distro e token opcional
+- **Ícone da distro**: `modules/status.js` lê `/etc/os-release` (com cache), resolve aliases de derivados (`ID`, `ID_LIKE` e nome) e envia `os.distroId` + `os.distroIcon`; o frontend aplica `distros/<chave>.svg` no logo e no favicon. Os 25 SVGs oficiais do simple-icons (CC0) ficam em `public/distros/` com a cor da marca.
+- **Token opcional**: `PANEL_AUTH=off|disabled|none|false|0|no` desliga a autenticação sem gerar `.panel-token`; `GET /api/auth/verify` responde `authDisabled: true`, o frontend entra direto e o SSE conecta sem `?token=`. Isso libera também as ações destrutivas (processos, disco, apps, backup e SMB): usar com `HOST=127.0.0.1` ou firewall e nunca expor na internet.
+- **Barra superior**: removida a linha "Desktop principal" e as referências a `desktop-status-text` no `app.js`.
+- **Testes**: `npm test` = 28/28; `test/distro.test.js` valida ID, `ID_LIKE`, nome, aliases (`arch`, `pop`, `centos-stream`, `rhel`, `raspbian`…) e a existência dos 25 SVGs; `test/auth-off.test.js` sobe o servidor com `PANEL_AUTH=off` e valida `authDisabled`, API sem `Authorization` e ausência de `.panel-token`. Verificado também com servidor real: com token, 401 sem header e 200 com `Bearer`; sem token, 200 em `/api/status` e `/api/backup/status` e sem tela de login no navegador; ícone do Ubuntu carregado em 28×28 no logo e como favicon.
+- **Limitações**: o ícone foi conferido apenas no Ubuntu do preview; as outras distros foram validadas pelo mapa de IDs e pelos arquivos, não em máquinas reais.

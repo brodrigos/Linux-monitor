@@ -68,7 +68,18 @@ code {
 }
 
 .logo-icon {
-  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.logo-icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .logo-title h1 {
@@ -78,10 +89,6 @@ code {
   letter-spacing: 0.3px;
 }
 
-.logo-title span {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
 
 .server-badges {
   display: flex;
