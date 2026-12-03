@@ -32,7 +32,7 @@ module.exports = {
 | `status.js` | `/api/status`, `/api/status/stream` | System metrics (CPU/RAM/Disk) via `systeminformation` + SSE streaming |
 | `disk.js` | `/api/disk/scan`, `/api/disk/suggestions`, `/api/disk/cleanup` | Directory scanning e limpeza segura cross-distro (APT/DNF/Zypper/Pacman/APK) |
 | `memory.js` | `/api/memory`, `/api/memory/clear-cache` | Memory stats + kernel cache clearing |
-| `apps.js` | `/api/apps`, `/api/apps/remove` | Snap package list + removal |
+| `apps.js` | `/api/apps`, `/api/apps/remove` | Lista/remoção de pacotes pela distro (snap, dpkg/apt, rpm/dnf/zypper, pacman, apk) |
 | `system.js` | `/api/services`, `/api/service/action`, `/api/processes`, `/api/process/action` | Systemd services + process management |
 | `backup.js` | `/api/backup/*` | Backup, agendamentos e shares SMB |
 | `remote-access.js` | `/api/remote-access/status`, `/api/remote-access/:service/action` | Status/controle de SSH, XRDP, VNC e noVNC |
@@ -148,7 +148,14 @@ plink -ssh -pw "<SENHA>" -batch rodrigo@192.168.1.101 "pm2 status linux-monitor"
 - **Limitações**: o ícone foi conferido apenas no Ubuntu do preview; as outras distros foram validadas pelo mapa de IDs e pelos arquivos, não em máquinas reais.
 
 ## Rodada de 3 dez 2025 — Root obrigatório e limpeza cross-distro
-- **Root**: novo `modules/privileges.js` com `isRoot()`/`requireRoot()`; limpar disco/cache, remover apps, agir em serviços/processos respondem 403 com instrução quando o painel roda sem root (validam a entrada antes, então alvo/sinal inválido continua 400). `/api/status.os.root` alimenta um aviso vermelho no topo do painel e o servidor loga o aviso no boot. O `install.sh` já recusa sem `sudo` e cria o serviço com `User=root`.
+- **Root**: novo `modules/privileges.js` com `isRoot()`/`requireRoot()`; limpar disco/cache, remover apps e agir em serviços respondem 403 com instrução quando o painel roda sem root (validam a entrada antes, então alvo/sinal inválido continua 400). Processos do próprio usuário são encerrados sem root. `/api/status.os.root` alimenta um aviso vermelho no topo do painel e o servidor loga o aviso no boot. O `install.sh` já recusa sem `sudo` e cria o serviço com `User=root`.
 - **Disco cross-distro**: o cache de pacotes vem do gerenciador detectado no `PATH` — APT (`/var/cache/apt`, `apt-get clean`), DNF (`/var/cache/dnf`, `dnf clean all`), Zypper (`/var/cache/zypp`, `zypper clean --all`), Pacman (`/var/cache/pacman/pkg`, `pacman -Sc --noconfirm`) ou APK (`/var/cache/apk`, `apk cache clean`); a sugestão mostra só o gerenciador presente e a limpeza usa o mesmo alvo.
 - **Testes**: `npm test` = 36/36; `test/disk-distro.test.js` cobre detecção prioridade/ausência e comandos de cada gerenciador; `test/modules.test.js` valida `os.root` e o 403 das ações privilegiadas (pulado automaticamente se a suíte rodar como root).
 - **Limitações**: o sandbox é non-root, então a limpeza real como root e a montagem SMB não foram executadas; a detecção cross-distro foi validada com verificador injetado, não em máquinas Fedora/openSUSE/Arch reais.
+
+## Rodada de 3 dez 2025 — Apps cross-distro e processos sem root
+- **Apps cross-distro**: `modules/apps.js` detecta snap, dpkg/apt (Debian/Ubuntu), rpm com dnf/zypper/rpm (Fedora, RHEL, openSUSE), pacman (Arch) e apk (Alpine) em vez de exigir snap; a lista agrega o que cada gerenciador presente responde e a remoção usa `{ name, manager }`, com `apt-get remove -y`, `dnf remove -y`, `zypper --non-interactive remove -y`, `pacman -Rns`, `apk del` ou `rpm -e`.
+- **Interface**: a tabela de Aplicativos mostra a coluna "Origem" (editor do snap ou gerenciador) e o botão Remover envia o `manager` do pacote.
+- **Processos sem root**: `POST /api/process/action` não exige mais root — o `kill` roda com a identidade do painel, então encerrar um processo do próprio usuário funciona; PID 1 e o painel continuam protegidos.
+- **Testes**: novo `test/apps-distro.test.js` cobre detecção e parsers de snap/dpkg/rpm/pacman/apk; `test/modules.test.js` encerra um processo `sleep` real do usuário e recusa nome/gerenciador inválido.
+- **Limitações**: a remoção real de pacotes como root não foi executada no sandbox non-root; os comandos dnf/zypper/pacman/apk foram validados pelos parsers e pela montagem do comando, não em máquinas reais.

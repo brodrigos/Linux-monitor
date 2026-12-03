@@ -668,7 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
       allApps = data.apps || [];
       document.getElementById('apps-count').textContent = appsAvailable
         ? `${allApps.length} pacote(s)`
-        : 'snap não instalado';
+        : 'nenhum gerenciador de pacotes';
       renderApps();
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="4" class="empty-row error">Erro: ${escapeHtml(err.message)}</td></tr>`;
@@ -682,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!filtered.length) {
       const message = !appsAvailable
-        ? 'snap não está instalado neste servidor.'
+        ? 'Nenhum gerenciador de pacotes (snap, dpkg, rpm, pacman ou apk) encontrado neste servidor.'
         : (appsError || 'Nenhum pacote encontrado.');
       tbody.innerHTML = `<tr><td colspan="4" class="empty-row">${escapeHtml(message)}</td></tr>`;
       return;
@@ -695,9 +695,9 @@ document.addEventListener('DOMContentLoaded', () => {
           ${app.notes ? `<div class="cell-sub">${escapeHtml(app.notes)}</div>` : ''}
         </td>
         <td class="cell-muted">${escapeHtml(app.version || '—')}</td>
-        <td class="cell-muted">${escapeHtml(app.publisher || '—')}</td>
+        <td class="cell-muted">${escapeHtml(app.publisher || app.manager || '—')}</td>
         <td>
-          <button class="btn danger small" data-name="${escapeHtml(app.name)}" onclick="removeApp(this.dataset.name)">Remover</button>
+          <button class="btn danger small" data-name="${escapeHtml(app.name)}" data-manager="${escapeHtml(app.manager || '')}" onclick="removeApp(this.dataset.name, this.dataset.manager)">Remover</button>
         </td>
       </tr>
     `).join('');
@@ -706,13 +706,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const appsSearch = document.getElementById('apps-search');
   if (appsSearch) appsSearch.addEventListener('input', renderApps);
 
-  window.removeApp = async function(name) {
-    if (!confirm(`Remover o pacote "${name}"? Serviços que dependem dele podem parar.`)) return;
+  window.removeApp = async function(name, manager) {
+    const origin = manager ? ` (${manager})` : '';
+    if (!confirm(`Remover o pacote "${name}"${origin}? Serviços que dependem dele podem parar.`)) return;
     try {
       const data = await apiJson('/api/apps/remove', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name })
+        body: JSON.stringify({ name, manager })
       });
       alert(data.message);
       loadApps();

@@ -1,33 +1,41 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const { execFile } = require('child_process');
 const { promisify } = require('util');
 const { requireRoot } = require('./privileges');
 const router = express.Router();
 
 const run = promisify(execFile);
-const PACKAGE_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
+// Nome de pacote de qualquer gerenciador: sem `/` (bloqueia traversal) e sem
+// começar com `-` (impede que o nome vire uma opção do comando).
+const PACKAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9+._:@-]*$/;
+
+function hasCommand(name) {
+  const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  return dirs.some(dir => {
+    try {
+      fs.accessSync(path.join(dir, name), fs.constants.X_OK);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+function makeApp(manager, name, version, publisher, notes = '') {
+  return { name, version, revision: '', publisher, notes, manager };
+}
 
 /**
- * GET /api/apps — Lista pacotes snap instalados
+ * `snap list` — Name Version Rev Tracking Publisher Notes
  */
-router.get('/', async (req, res) => {
-  let stdout = '';
-  let error = '';
-  try {
-    ({ stdout } = await run('snap', ['list'], { timeout: 10000, maxBuffer: 4 * 1024 * 1024 }));
-  } catch (err) {
-    if (err.code === 'ENOENT') {
-      return res.json({ success: true, available: false, apps: [] });
-    }
-    // snap list sai com código != 0 quando a API está indisponível.
-    stdout = err.stdout || '';
-    error = (err.stderr || err.message || '').trim();
-  }
-
-  const lines = stdout.split('\n').map(line => line.trim()).filter(Boolean);
+function parseSnapList(output) {
+  const lines = String(output || '').split('\n').map(line => line.trim()).filter(Boolean);
   const rows = lines[0] && /^Name\s/i.test(lines[0]) ? lines.slice(1) : lines;
 
-  const apps = rows
+  return rows
     .map(line => {
       const parts = line.split(/\s+/);
       if (parts.length < 2) return null;
@@ -36,24 +44,179 @@ router.get('/', async (req, res) => {
         version: parts[1],
         revision: parts[2] || '',
         publisher: (parts[4] || '').replace(/^\[|\]$/g, ''),
-        notes: parts.slice(5).join(' ')
+        notes: parts.slice(5).join(' '),
+        manager: 'snap'
       };
     })
-    .filter(Boolean)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .filter(Boolean);
+}
 
-  const payload = { success: true, available: true, apps };
-  // snap instalado mas sem resposta (daemon parado): explica em vez de
-  // exibir "nenhum pacote" quando a saída veio vazia.
-  if (!apps.length && error) payload.error = error;
+/**
+ * `dpkg-query -W -f=...` — nome, versão e status abreviado (`ii` = instalado).
+ */
+function parseDpkgList(output) {
+  return String(output || '')
+    .split('\n')
+    .map(line => line.split('\t'))
+    .filter(parts => parts.length >= 3 && parts[2].trim().startsWith('i'))
+    .map(([name, version]) => makeApp('dpkg', name.trim(), version.trim(), 'dpkg/apt'))
+    .filter(app => app.name);
+}
+
+/**
+ * `rpm -qa --qf=...` — nome, versão-release e fornecedor (vazio ou `(none)`).
+ */
+function parseRpmList(output) {
+  return String(output || '')
+    .split('\n')
+    .map(line => line.split('\t'))
+    .filter(parts => parts.length >= 2 && parts[0].trim())
+    .map(([name, version, vendor]) => {
+      const cleaned = (vendor || '').trim();
+      const publisher = cleaned && cleaned !== '(none)' ? cleaned : 'rpm';
+      return makeApp('rpm', name.trim(), version.trim(), publisher);
+    });
+}
+
+/**
+ * `pacman -Q` — "nome versão" separados por espaço.
+ */
+function parsePacmanList(output) {
+  return String(output || '')
+    .split('\n')
+    .map(line => line.trim().split(/\s+/))
+    .filter(parts => parts.length >= 2 && parts[0] && parts[1])
+    .map(([name, version]) => makeApp('pacman', name, version, 'pacman'));
+}
+
+/**
+ * `apk info -v` — "nome-versão"; o nome pode conter hífens (ex.: linux-lts),
+ * então o corte é no primeiro hífen seguido de dígito.
+ */
+function parseApkList(output) {
+  return String(output || '')
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => {
+      const match = line.match(/^(.+?)-(\d\S*)$/);
+      return match ? makeApp('apk', match[1], match[2], 'apk') : null;
+    })
+    .filter(Boolean);
+}
+
+// Cada distro lista e remove pacotes com um comando próprio. O painel detecta
+// quem está instalado (dpkg, rpm, pacman, apk ou snap) em vez de exigir snap.
+const MANAGERS = [
+  {
+    id: 'snap',
+    title: 'snap',
+    listBinary: 'snap',
+    listArgs: ['list'],
+    parse: parseSnapList,
+    remove: async name => ({ command: 'snap', args: ['remove', name] })
+  },
+  {
+    id: 'dpkg',
+    title: 'dpkg/apt',
+    listBinary: 'dpkg-query',
+    listArgs: ['-W', '-f=${binary:Package}\t${Version}\t${db:Status-Abbrev}\n'],
+    parse: parseDpkgList,
+    remove: async name => (hasCommand('apt-get')
+      ? {
+        command: 'apt-get',
+        args: ['remove', '-y', name],
+        env: { DEBIAN_FRONTEND: 'noninteractive', LC_ALL: 'C' }
+      }
+      : { command: 'dpkg', args: ['--remove', name] })
+  },
+  {
+    id: 'rpm',
+    title: 'rpm',
+    listBinary: 'rpm',
+    listArgs: ['-qa', '--qf', '%{NAME}\t%{VERSION}-%{RELEASE}\t%{VENDOR}\n'],
+    parse: parseRpmList,
+    remove: async name => {
+      if (hasCommand('dnf')) {
+        return { command: 'dnf', args: ['remove', '-y', name], env: { LC_ALL: 'C' } };
+      }
+      if (hasCommand('zypper')) {
+        return { command: 'zypper', args: ['--non-interactive', 'remove', '-y', name], env: { LC_ALL: 'C' } };
+      }
+      return { command: 'rpm', args: ['-e', name] };
+    }
+  },
+  {
+    id: 'pacman',
+    title: 'pacman',
+    listBinary: 'pacman',
+    listArgs: ['-Q'],
+    parse: parsePacmanList,
+    remove: async name => ({ command: 'pacman', args: ['-Rns', '--noconfirm', name] })
+  },
+  {
+    id: 'apk',
+    title: 'apk',
+    listBinary: 'apk',
+    listArgs: ['info', '-v'],
+    parse: parseApkList,
+    remove: async name => ({ command: 'apk', args: ['del', name] })
+  }
+];
+
+// Função pura (verificador injetado) para testar a detecção sem depender do host.
+function pickManager(has = hasCommand) {
+  return MANAGERS.find(manager => has(manager.listBinary)) || null;
+}
+
+function detectManagers(has = hasCommand) {
+  return MANAGERS.filter(manager => has(manager.listBinary));
+}
+
+/**
+ * GET /api/apps — Lista pacotes instalados pela distro detectada.
+ * Snap, dpkg (Debian/Ubuntu), rpm (Fedora/RHEL/openSUSE), pacman e apk.
+ */
+router.get('/', async (req, res) => {
+  const detected = detectManagers();
+  if (!detected.length) {
+    return res.json({ success: true, available: false, managers: [], apps: [] });
+  }
+
+  const apps = [];
+  const failures = [];
+
+  for (const manager of detected) {
+    try {
+      const { stdout } = await run(manager.listBinary, manager.listArgs, {
+        timeout: 30000,
+        maxBuffer: 16 * 1024 * 1024
+      });
+      apps.push(...manager.parse(stdout));
+    } catch (err) {
+      // Comando e/ou daemon indisponível: ainda aproveita a saída parcial.
+      if (err.stdout) apps.push(...manager.parse(err.stdout));
+      const detail = (err.stderr || err.message || '').trim();
+      if (detail) failures.push(`${manager.title}: ${detail}`);
+    }
+  }
+
+  apps.sort((a, b) => a.name.localeCompare(b.name));
+
+  const payload = { success: true, available: true, managers: detected.map(manager => manager.id), apps };
+  // Gerenciador presente mas sem resposta (ex.: daemon do snap parado):
+  // explica em vez de exibir "nenhum pacote" quando a lista veio vazia.
+  if (!apps.length && failures.length) payload.error = failures.join(' | ');
   res.json(payload);
 });
 
 /**
- * POST /api/apps/remove — Remove um pacote snap
+ * POST /api/apps/remove — Remove um pacote com o gerenciador da distro.
+ * Body: { name, manager } — manager é o id devolvido por GET /api/apps.
  */
 router.post('/remove', async (req, res) => {
   const name = req.body && req.body.name;
+  const managerId = req.body && req.body.manager;
 
   if (!name) {
     return res.status(400).json({ success: false, error: 'Nome do pacote é obrigatório' });
@@ -62,12 +225,31 @@ router.post('/remove', async (req, res) => {
     return res.status(400).json({ success: false, error: 'Nome de pacote inválido' });
   }
 
+  const detected = detectManagers();
+  const manager = managerId
+    ? detected.find(item => item.id === managerId)
+    : (detected.length === 1 ? detected[0] : null);
+
+  if (!manager) {
+    return res.status(400).json({
+      success: false,
+      error: managerId
+        ? 'Gerenciador de pacotes desconhecido ou indisponível neste sistema'
+        : 'Informe o gerenciador do pacote (manager)'
+    });
+  }
+
   // Valida o nome primeiro (400) e só então exige root (403).
   if (requireRoot(res)) return;
 
   try {
-    await run('snap', ['remove', name], { timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
-    res.json({ success: true, message: `Pacote ${name} removido.` });
+    const { command, args, env } = await manager.remove(name);
+    await run(command, args, {
+      timeout: 300000,
+      maxBuffer: 16 * 1024 * 1024,
+      env: { ...process.env, ...(env || {}) }
+    });
+    res.json({ success: true, message: `Pacote ${name} removido (${manager.title}).` });
   } catch (err) {
     const detail = (err.stderr || err.message || '').trim();
     res.status(500).json({ success: false, error: detail || `Não foi possível remover ${name}` });
@@ -78,5 +260,15 @@ module.exports = {
   register(app) {
     app.use('/api/apps', router);
   },
-  router
+  router,
+  _internals: {
+    managers: MANAGERS,
+    pickManager,
+    detectManagers,
+    parseSnapList,
+    parseDpkgList,
+    parseRpmList,
+    parsePacmanList,
+    parseApkList
+  }
 };

@@ -115,6 +115,24 @@ test('ações de serviço e processo validam entrada sem executar nada', async (
   assert.equal(badSignal.res.status, 400);
 });
 
+test('finaliza um processo do próprio usuário sem exigir root', async () => {
+  const { spawn } = require('node:child_process');
+  const child = spawn('sleep', ['60'], { stdio: 'ignore' });
+  const exited = new Promise(resolve => child.once('exit', resolve));
+
+  try {
+    const { res, json } = await api('/api/process/action', {
+      method: 'POST',
+      body: { pid: child.pid, signal: 'TERM' }
+    });
+    assert.equal(res.status, 200);
+    assert.equal(json.success, true);
+    await exited;
+  } finally {
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+});
+
 test('ações privilegiadas exigem root quando o painel roda sem root', async t => {
   const { isRoot } = require('../modules/privileges');
   if (isRoot()) return t.skip('teste roda como root');
@@ -133,17 +151,30 @@ test('ações privilegiadas exigem root quando o painel roda sem root', async t 
   assert.equal(service.res.status, 403);
 });
 
-test('apps responde lista e recusa nome inválido', async () => {
+test('apps responde lista e recusa nome ou gerenciador inválido', async () => {
   const list = await api('/api/apps');
   assert.equal(list.res.status, 200);
   assert.equal(list.json.success, true);
   assert.ok(Array.isArray(list.json.apps));
+  assert.ok(Array.isArray(list.json.managers));
 
   const invalid = await api('/api/apps/remove', {
     method: 'POST',
     body: { name: '../../etc/passwd' }
   });
   assert.equal(invalid.res.status, 400);
+
+  const optionInjection = await api('/api/apps/remove', {
+    method: 'POST',
+    body: { name: '--force', manager: 'snap' }
+  });
+  assert.equal(optionInjection.res.status, 400);
+
+  const unknownManager = await api('/api/apps/remove', {
+    method: 'POST',
+    body: { name: 'git', manager: 'portage' }
+  });
+  assert.equal(unknownManager.res.status, 400);
 });
 
 test('disco lista diretório, bloqueia caminhos inválidos e sugere limpeza', async () => {

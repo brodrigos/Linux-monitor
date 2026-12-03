@@ -121,7 +121,7 @@ Com o token ligado, todas as rotas `/api` exigem `Authorization: Bearer <token>`
 - `GET /api/services` / `POST /api/service/action` — Lista e controla serviços systemd.
 - `GET /api/processes` / `POST /api/process/action` — Lista e finaliza processos.
 - `GET /api/memory` / `POST /api/memory/clear-cache` — Uso de RAM e limpeza do cache do kernel (root).
-- `GET /api/apps` / `POST /api/apps/remove` — Lista e remove pacotes snap.
+- `GET /api/apps` / `POST /api/apps/remove` — Lista e remove pacotes da distro (snap, dpkg/apt, rpm/dnf/zypper, pacman ou apk); a remoção recebe `{ name, manager }`.
 - `GET /api/disk/scan?path=<dir>` — Navegação de diretórios com tamanhos.
 - `GET /api/disk/suggestions` / `POST /api/disk/cleanup` — Limpeza segura (`journal`, `apt`, `tmp`, `snaps`).
 - `GET /api/remote-access/status` / `POST /api/remote-access/:service/action` — SSH, XRDP, VNC e noVNC (`start`, `stop`, `restart`).
@@ -151,10 +151,15 @@ Distribuído sob a licença MIT. Desenvolvido por [Brodrigos](https://github.com
 
 ## 📋 Changelog & Histórico de Versões
 
-### 🧩 v1.9.0 (Versão Atual) — Root e limpeza em qualquer distro
+### 🧩 v2.0.0 (Versão Atual) — Apps na distro instalada e processos sem root
+- **Aplicativos cross-distro**: a lista e a remoção detectam snap, dpkg/apt (Debian/Ubuntu), rpm com dnf/zypper/rpm (Fedora, RHEL, openSUSE), pacman (Arch) ou apk (Alpine) em vez de exigir snap; cada linha mostra a origem e a remoção usa o gerenciador do pacote (`{ name, manager }`).
+- **Processos sem root**: encerrar um processo do próprio usuário não exige mais root — PID 1 e o próprio painel continuam protegidos e sinais inválidos seguem 400.
+- **Testes**: `test/apps-distro.test.js` cobre a detecção e os parsers de cada gerenciador; `test/modules.test.js` valida a finalização de um processo do usuário e o `manager` desconhecido.
+
+### 🧩 v1.9.0 — Root e limpeza em qualquer distro
 - **Root obrigatório**: o `install.sh` já exige `sudo` e o serviço systemd roda como root. Sem root, o painel mostra um aviso na barra e as ações privilegiadas respondem 403 com instrução, em vez de falharem com "permission denied".
 - **Limpeza de disco cross-distro**: o cache de pacotes é limpo pelo gerenciador detectado — APT (`apt-get clean`), DNF (`dnf clean all`), Zypper (`zypper clean --all`), Pacman (`pacman -Sc`) ou APK (`apk cache clean`); a sugestão mostra só o gerenciador presente no sistema.
-- **Ações protegidas**: limpar disco/cache, remover apps, agir em serviços/processos e backup/SMB checam root antes de executar e explicam como corrigir.
+- **Ações protegidas**: limpar disco/cache, remover apps, agir em serviços e backup/SMB checam root antes de executar e explicam como corrigir; processos do próprio usuário são encerrados sem root.
 - **Testes**: `test/disk-distro.test.js` cobre a detecção do gerenciador (incluindo prioridade e ausência), e o contrato de status valida `os.root`.
 
 ### 🧩 v1.8.0 — Padrão sem token

@@ -204,8 +204,11 @@ router.post('/process/action', async (req, res) => {
     return res.status(400).json({ success: false, error: 'Este processo é protegido e não pode ser finalizado' });
   }
 
+  // Aceita o número, o nome curto (usado pela interface) e o nome completo
+  // (`SIGTERM`), para o botão de finalizar processo funcionar.
   const signals = {
     '1': 'HUP', '2': 'INT', '9': 'KILL', '15': 'TERM',
+    HUP: 'HUP', INT: 'INT', KILL: 'KILL', TERM: 'TERM',
     SIGHUP: 'HUP', SIGINT: 'INT', SIGKILL: 'KILL', SIGTERM: 'TERM'
   };
   const normalizedSignal = signals[signal];
@@ -213,9 +216,8 @@ router.post('/process/action', async (req, res) => {
     return res.status(400).json({ success: false, error: 'Sinal não permitido' });
   }
 
-  // Valida a entrada primeiro (400) e só então exige root (403).
-  if (requireRoot(res)) return;
-
+  // Encerrar um processo do próprio usuário não precisa de root: o `kill`
+  // roda com a identidade do painel e o kernel autoriza o dono do processo.
   try {
     await exec('kill', [`-${normalizedSignal}`, String(pid)], { timeout: 5000 });
     res.json({ success: true, message: `Processo ${pid} finalizado.` });
