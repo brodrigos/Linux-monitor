@@ -19,6 +19,7 @@ const PROTECTED_PACKAGES = new Set([
   'glibc', 'glibc-common', 'libc6', 'libc-bin', 'musl',
   'sudo', 'doas',
   'snapd', 'core',
+  'grub', 'grub2', 'shim',
   'linux', 'linux-lts', 'linux-zen', 'linux-hardened', 'linux-rt',
   'linux-edge', 'linux-virt',
   'kernel', 'kernel-core', 'kernel-default', 'kernel-modules'
@@ -26,6 +27,7 @@ const PROTECTED_PACKAGES = new Set([
 
 const PROTECTED_PREFIXES = [
   'systemd-', 'libsystemd', 'libc6', 'glibc-', 'musl-', 'sudo-',
+  'grub-', 'grub2-', 'shim-',
   'linux-image', 'linux-generic', 'linux-headers', 'linux-modules',
   'linux-firmware', 'kernel-'
 ];
