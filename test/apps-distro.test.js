@@ -10,7 +10,8 @@ const {
   parseDpkgList,
   parseRpmList,
   parsePacmanList,
-  parseApkList
+  parseApkList,
+  isProtected
 } = _internals;
 
 test('detecta os gerenciadores de pacotes de cada distro', () => {
@@ -40,6 +41,28 @@ test('cada gerenciador tem comando de lista e de remoção próprios', async () 
     assert.equal(typeof removal.command, 'string');
     assert.ok(Array.isArray(removal.args));
     assert.ok(removal.args.includes('pacote-de-teste'));
+  }
+});
+
+test('protege systemd, glibc, sudo e pacotes de kernel', () => {
+  const proibidos = [
+    'systemd', 'systemd-sysv', 'libsystemd0',
+    'glibc', 'glibc-common', 'libc6', 'libc6-dev', 'musl', 'musl-dev',
+    'sudo', 'doas',
+    'linux', 'linux-lts', 'linux-zen',
+    'linux-image-6.8.0-31-generic', 'linux-headers-6.8.0-31',
+    'kernel', 'kernel-core', 'kernel-default', 'kernel-modules'
+  ];
+  for (const name of proibidos) {
+    assert.equal(isProtected(name), true, `${name} deveria ser protegido`);
+  }
+
+  // O caso não muda a decisão.
+  assert.equal(isProtected('SystemD'), true);
+  assert.equal(isProtected('SUDO'), true);
+
+  for (const name of ['git', 'vim', 'nodejs', 'htop', 'curl', 'firefox']) {
+    assert.equal(isProtected(name), false, `${name} pode ser removido`);
   }
 });
 

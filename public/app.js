@@ -697,7 +697,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <td class="cell-muted">${escapeHtml(app.version || '—')}</td>
         <td class="cell-muted">${escapeHtml(app.publisher || app.manager || '—')}</td>
         <td>
-          <button class="btn danger small" data-name="${escapeHtml(app.name)}" data-manager="${escapeHtml(app.manager || '')}" onclick="removeApp(this.dataset.name, this.dataset.manager)">Remover</button>
+          ${app.protected
+            ? '<span class="cell-muted" title="systemd, glibc, sudo ou kernel: necessário para o sistema">Essencial</span>'
+            : `<button class="btn danger small" data-name="${escapeHtml(app.name)}" data-manager="${escapeHtml(app.manager || '')}" onclick="removeApp(this.dataset.name, this.dataset.manager)">Remover</button>`}
         </td>
       </tr>
     `).join('');

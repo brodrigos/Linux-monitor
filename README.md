@@ -121,7 +121,7 @@ Com o token ligado, todas as rotas `/api` exigem `Authorization: Bearer <token>`
 - `GET /api/services` / `POST /api/service/action` — Lista e controla serviços systemd.
 - `GET /api/processes` / `POST /api/process/action` — Lista e finaliza processos.
 - `GET /api/memory` / `POST /api/memory/clear-cache` — Uso de RAM e limpeza do cache do kernel (root).
-- `GET /api/apps` / `POST /api/apps/remove` — Lista e remove pacotes da distro (snap, dpkg/apt, rpm/dnf/zypper, pacman ou apk); a remoção recebe `{ name, manager }`.
+- `GET /api/apps` / `POST /api/apps/remove` — Lista e remove pacotes da distro (snap, dpkg/apt, rpm/dnf/zypper, pacman ou apk); a remoção recebe `{ name, manager }` e recusa pacotes essenciais (systemd, glibc, sudo e kernel).
 - `GET /api/disk/scan?path=<dir>` — Navegação de diretórios com tamanhos.
 - `GET /api/disk/suggestions` / `POST /api/disk/cleanup` — Limpeza segura (`journal`, `apt`, `tmp`, `snaps`).
 - `GET /api/remote-access/status` / `POST /api/remote-access/:service/action` — SSH, XRDP, VNC e noVNC (`start`, `stop`, `restart`).
@@ -154,6 +154,7 @@ Distribuído sob a licença MIT. Desenvolvido por [Brodrigos](https://github.com
 ### 🧩 v2.0.0 (Versão Atual) — Apps na distro instalada e processos sem root
 - **Aplicativos cross-distro**: a lista e a remoção detectam snap, dpkg/apt (Debian/Ubuntu), rpm com dnf/zypper/rpm (Fedora, RHEL, openSUSE), pacman (Arch) ou apk (Alpine) em vez de exigir snap; cada linha mostra a origem e a remoção usa o gerenciador do pacote (`{ name, manager }`).
 - **Processos sem root**: encerrar um processo do próprio usuário não exige mais root — PID 1 e o próprio painel continuam protegidos e sinais inválidos seguem 400.
+- **Pacotes essenciais protegidos**: a remoção recusa systemd, glibc/libc, sudo/doas e o kernel (`linux`, `linux-image-*`, `linux-lts`, `kernel-*`) com 400, e a tabela marca essas linhas como "Essencial" em vez de mostrar o botão.
 - **Testes**: `test/apps-distro.test.js` cobre a detecção e os parsers de cada gerenciador; `test/modules.test.js` valida a finalização de um processo do usuário e o `manager` desconhecido.
 
 ### 🧩 v1.9.0 — Root e limpeza em qualquer distro

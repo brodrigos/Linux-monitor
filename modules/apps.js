@@ -12,6 +12,29 @@ const run = promisify(execFile);
 // começar com `-` (impede que o nome vire uma opção do comando).
 const PACKAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9+._:@-]*$/;
 
+// Remover estes pacotes quebra o boot, o login ou o próprio gerenciador de
+// pacotes. Cobre systemd, glibc/libc, sudo/doas e o kernel de cada distro.
+const PROTECTED_PACKAGES = new Set([
+  'systemd', 'systemd-sysv', 'libsystemd0',
+  'glibc', 'glibc-common', 'libc6', 'libc-bin', 'musl',
+  'sudo', 'doas',
+  'linux', 'linux-lts', 'linux-zen', 'linux-hardened', 'linux-rt',
+  'kernel', 'kernel-core', 'kernel-default', 'kernel-modules'
+]);
+
+const PROTECTED_PREFIXES = [
+  'systemd-', 'libsystemd', 'libc6', 'glibc-', 'musl-', 'sudo-',
+  'linux-image', 'linux-generic', 'linux-headers', 'linux-modules',
+  'linux-firmware', 'kernel-'
+];
+
+function isProtected(name) {
+  const normalized = String(name || '').trim().toLowerCase();
+  if (!normalized) return false;
+  return PROTECTED_PACKAGES.has(normalized)
+    || PROTECTED_PREFIXES.some(prefix => normalized.startsWith(prefix));
+}
+
 function hasCommand(name) {
   const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
   return dirs.some(dir => {
@@ -25,7 +48,7 @@ function hasCommand(name) {
 }
 
 function makeApp(manager, name, version, publisher, notes = '') {
-  return { name, version, revision: '', publisher, notes, manager };
+  return { name, version, revision: '', publisher, notes, manager, protected: isProtected(name) };
 }
 
 /**
@@ -45,7 +68,8 @@ function parseSnapList(output) {
         revision: parts[2] || '',
         publisher: (parts[4] || '').replace(/^\[|\]$/g, ''),
         notes: parts.slice(5).join(' '),
-        manager: 'snap'
+        manager: 'snap',
+        protected: isProtected(parts[0])
       };
     })
     .filter(Boolean);
@@ -224,6 +248,12 @@ router.post('/remove', async (req, res) => {
   if (!PACKAGE_NAME.test(name)) {
     return res.status(400).json({ success: false, error: 'Nome de pacote inválido' });
   }
+  if (isProtected(name)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Pacote essencial (systemd, glibc, sudo ou kernel) não pode ser removido pelo painel'
+    });
+  }
 
   const detected = detectManagers();
   const manager = managerId
@@ -265,6 +295,7 @@ module.exports = {
     managers: MANAGERS,
     pickManager,
     detectManagers,
+    isProtected,
     parseSnapList,
     parseDpkgList,
     parseRpmList,

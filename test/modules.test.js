@@ -175,6 +175,13 @@ test('apps responde lista e recusa nome ou gerenciador inválido', async () => {
     body: { name: 'git', manager: 'portage' }
   });
   assert.equal(unknownManager.res.status, 400);
+
+  const essential = await api('/api/apps/remove', {
+    method: 'POST',
+    body: { name: 'sudo', manager: 'dpkg' }
+  });
+  assert.equal(essential.res.status, 400);
+  assert.match(essential.json.error, /essencial/);
 });
 
 test('disco lista diretório, bloqueia caminhos inválidos e sugere limpeza', async () => {
