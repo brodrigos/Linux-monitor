@@ -49,6 +49,7 @@ test('protege systemd, glibc, sudo e pacotes de kernel', () => {
     'systemd', 'systemd-sysv', 'libsystemd0',
     'glibc', 'glibc-common', 'libc6', 'libc6-dev', 'musl', 'musl-dev',
     'sudo', 'doas',
+    'snapd', 'core',
     'linux', 'linux-lts', 'linux-zen', 'linux-edge', 'linux-virt',
     'linux-image-6.8.0-31-generic', 'linux-headers-6.8.0-31',
     'kernel', 'kernel-core', 'kernel-default', 'kernel-modules'
@@ -60,6 +61,7 @@ test('protege systemd, glibc, sudo e pacotes de kernel', () => {
   // O caso não muda a decisão.
   assert.equal(isProtected('SystemD'), true);
   assert.equal(isProtected('SUDO'), true);
+  assert.equal(isProtected('Core'), true);
 
   for (const name of ['git', 'vim', 'nodejs', 'htop', 'curl', 'firefox']) {
     assert.equal(isProtected(name), false, `${name} pode ser removido`);

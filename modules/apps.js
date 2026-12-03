@@ -18,6 +18,7 @@ const PROTECTED_PACKAGES = new Set([
   'systemd', 'systemd-sysv', 'libsystemd0',
   'glibc', 'glibc-common', 'libc6', 'libc-bin', 'musl',
   'sudo', 'doas',
+  'snapd', 'core',
   'linux', 'linux-lts', 'linux-zen', 'linux-hardened', 'linux-rt',
   'linux-edge', 'linux-virt',
   'kernel', 'kernel-core', 'kernel-default', 'kernel-modules'
