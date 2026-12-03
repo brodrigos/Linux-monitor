@@ -42,8 +42,10 @@ Clone o repositório e execute o script de instalação (configurado por padrão
 git clone https://github.com/brodrigos/Linux-monitor.git
 cd Linux-monitor
 chmod +x install.sh
-./install.sh
+sudo ./install.sh
 ```
+
+> **Root é obrigatório para o painel completo.** O `install.sh` recusa rodar sem `sudo` e cria o serviço systemd com `User=root`. Sem root, o painel até monitora, mas **limpeza de disco, remoção de apps, cache do kernel, ações em serviços e backup/montagem SMB falham** (a API responde 403 explicando e o painel mostra um aviso). Para rodar manualmente, use `sudo`. A limpeza de disco detecta o gerenciador da distro (APT, DNF, Zypper, Pacman ou APK) e limpa o cache correspondente.
 
 ---
 
@@ -149,7 +151,13 @@ Distribuído sob a licença MIT. Desenvolvido por [Brodrigos](https://github.com
 
 ## 📋 Changelog & Histórico de Versões
 
-### 🧩 v1.8.0 (Versão Atual) — Padrão sem token
+### 🧩 v1.9.0 (Versão Atual) — Root e limpeza em qualquer distro
+- **Root obrigatório**: o `install.sh` já exige `sudo` e o serviço systemd roda como root. Sem root, o painel mostra um aviso na barra e as ações privilegiadas respondem 403 com instrução, em vez de falharem com "permission denied".
+- **Limpeza de disco cross-distro**: o cache de pacotes é limpo pelo gerenciador detectado — APT (`apt-get clean`), DNF (`dnf clean all`), Zypper (`zypper clean --all`), Pacman (`pacman -Sc`) ou APK (`apk cache clean`); a sugestão mostra só o gerenciador presente no sistema.
+- **Ações protegidas**: limpar disco/cache, remover apps, agir em serviços/processos e backup/SMB checam root antes de executar e explicam como corrigir.
+- **Testes**: `test/disk-distro.test.js` cobre a detecção do gerenciador (incluindo prioridade e ausência), e o contrato de status valida `os.root`.
+
+### 🧩 v1.8.0 — Padrão sem token
 - **Sem token por padrão**: o painel abre direto, sem tela de login; a API responde sem `Authorization` e o log avisa do risco. Para exigir token, use `PANEL_AUTH=on` (o token é gerado em `.panel-token`) ou defina `PANEL_TOKEN`, que liga a autenticação sozinho; `PANEL_AUTH=off` desliga de novo.
 - **Testes**: `test/auth-default.test.js` sobe o servidor sem `PANEL_AUTH` e sem `PANEL_TOKEN` e valida `authDisabled`, API aberta e ausência de `.panel-token`; `test/auth-off.test.js` cobre o desligamento explícito.
 - **Instalação**: o `install.sh` avisa que o painel começa aberto e como habilitar o token no serviço systemd.

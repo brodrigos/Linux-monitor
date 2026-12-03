@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const si = require('systeminformation');
+const { isRoot } = require('./privileges');
 const router = express.Router();
 
 // Ícones disponíveis em public/distros/. O servidor escolhe a chave a partir
@@ -133,7 +134,8 @@ async function collectStatus() {
       release: osInfo.release,
       kernel: osInfo.kernel,
       arch: osInfo.arch,
-      uptime
+      uptime,
+      root: isRoot()
     },
     cpu: {
       manufacturer: cpu.manufacturer,

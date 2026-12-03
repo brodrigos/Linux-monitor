@@ -3,6 +3,7 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { isRoot } = require('./modules/privileges');
 
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const PORT = Number(process.env.PORT) || 3032;
@@ -94,6 +95,9 @@ for (const name of MODULES) {
 function start() {
   server.listen(PORT, HOST, () => {
     console.log(`Linux-monitor server running on http://${HOST}:${PORT}`);
+    if (!isRoot()) {
+      console.warn('[root] SEM ROOT — limpeza de disco, remoção de apps, cache do kernel, serviços e backup/SMB vão falhar. Instale com sudo ./install.sh (serviço root) ou rode com sudo node server.js.');
+    }
     if (AUTH_DISABLED) {
       console.warn('[auth] SEM TOKEN — o painel está aberto para qualquer um que alcance esta porta (inclusive ações destrutivas). Para exigir token: PANEL_AUTH=on.');
     } else if (!process.env.PANEL_TOKEN) {

@@ -258,6 +258,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!data || !data.os) return;
 
     applyDistroBrand(data.os);
+
+    // Sem root, limpeza de disco, apps, cache, serviços e backup/SMB falham.
+    const rootWarning = document.getElementById('root-warning');
+    if (rootWarning) rootWarning.style.display = data.os.root === false ? 'block' : 'none';
+
     document.getElementById('hostname-val').textContent = data.os.hostname || 'Linux';
     document.getElementById('os-val').textContent = [data.os.distro, data.os.release].filter(Boolean).join(' ') || '—';
     document.getElementById('uptime-val').textContent = `Uptime: ${formatUptime(data.os.uptime)}`;

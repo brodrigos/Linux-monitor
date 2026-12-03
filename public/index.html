@@ -42,6 +42,10 @@
     </div>
   </header>
 
+  <div id="root-warning" class="root-warning" style="display: none;">
+    ⚠️ O painel não está rodando como root: limpeza de disco, remoção de apps, cache do kernel, serviços e backup/SMB vão falhar. Instale com <code>sudo ./install.sh</code> (o serviço systemd roda como root) ou rode com <code>sudo node server.js</code>.
+  </div>
+
   <main class="desktop-main">
     <!-- DESKTOP -->
     <div id="desktop-view" class="view-section active">

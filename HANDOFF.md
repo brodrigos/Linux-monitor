@@ -30,7 +30,7 @@ module.exports = {
 | Module | Routes | Description |
 |--------|--------|-------------|
 | `status.js` | `/api/status`, `/api/status/stream` | System metrics (CPU/RAM/Disk) via `systeminformation` + SSE streaming |
-| `disk.js` | `/api/disk/scan`, `/api/disk/suggestions`, `/api/disk/cleanup` | Directory scanning and safe cleanup |
+| `disk.js` | `/api/disk/scan`, `/api/disk/suggestions`, `/api/disk/cleanup` | Directory scanning e limpeza segura cross-distro (APT/DNF/Zypper/Pacman/APK) |
 | `memory.js` | `/api/memory`, `/api/memory/clear-cache` | Memory stats + kernel cache clearing |
 | `apps.js` | `/api/apps`, `/api/apps/remove` | Snap package list + removal |
 | `system.js` | `/api/services`, `/api/service/action`, `/api/processes`, `/api/process/action` | Systemd services + process management |
@@ -41,6 +41,7 @@ module.exports = {
 ## Key Files
 - `server.js` - Main entry point (Express + registro explícito dos módulos)
 - `modules/systemctl.js` - Execução de `systemctl` compartilhada
+- `modules/privileges.js` - `isRoot()` e `requireRoot()` (403 com instrução nas ações privilegiadas)
 - `ecosystem.config.js` - PM2 configuration
 - `install.sh` - Automated installation script
 - `DEPLOY-README.md` - Deployment documentation
@@ -67,6 +68,7 @@ module.exports = {
 - A lista de serviços depende de systemd; em containers aparece "systemd indisponível".
 - Controle de VNC/noVNC exige units systemd próprias (`x11vnc`, `websockify`).
 - Montagem SMB requer root e `cifs-utils`.
+- Sem root (fora do serviço systemd), limpeza de disco/cache, remoção de apps, serviços e backup/SMB respondem 403 e o painel mostra um aviso; instale com `sudo ./install.sh` ou rode com `sudo`.
 - `/api/status/stream` é SSE; conexões permanecem abertas por aba.
 
 ## Maintenance
@@ -144,3 +146,9 @@ plink -ssh -pw "<SENHA>" -batch rodrigo@192.168.1.101 "pm2 status linux-monitor"
 - **Barra superior**: removida a linha "Desktop principal" e as referências a `desktop-status-text` no `app.js`.
 - **Testes**: `npm test` = 30/30; `test/distro.test.js` valida ID, `ID_LIKE`, nome, aliases (`arch`, `pop`, `centos-stream`, `rhel`, `raspbian`…) e a existência dos 25 SVGs; `test/auth-default.test.js` sobe o servidor sem `PANEL_AUTH`/`PANEL_TOKEN` e valida `authDisabled`, API aberta e ausência de `.panel-token`; `test/auth-off.test.js` cobre o desligamento explícito e `test/backup.test.js`/`test/modules.test.js` cobrem `PANEL_TOKEN` sozinho ligando o token (401 sem header). Verificado também com servidor real: com token, 401 sem header e 200 com `Bearer`; sem token, 200 em `/api/status` e `/api/backup/status` e sem tela de login no navegador; ícone do Ubuntu carregado em 28×28 no logo e como favicon.
 - **Limitações**: o ícone foi conferido apenas no Ubuntu do preview; as outras distros foram validadas pelo mapa de IDs e pelos arquivos, não em máquinas reais.
+
+## Rodada de 3 dez 2025 — Root obrigatório e limpeza cross-distro
+- **Root**: novo `modules/privileges.js` com `isRoot()`/`requireRoot()`; limpar disco/cache, remover apps, agir em serviços/processos respondem 403 com instrução quando o painel roda sem root (validam a entrada antes, então alvo/sinal inválido continua 400). `/api/status.os.root` alimenta um aviso vermelho no topo do painel e o servidor loga o aviso no boot. O `install.sh` já recusa sem `sudo` e cria o serviço com `User=root`.
+- **Disco cross-distro**: o cache de pacotes vem do gerenciador detectado no `PATH` — APT (`/var/cache/apt`, `apt-get clean`), DNF (`/var/cache/dnf`, `dnf clean all`), Zypper (`/var/cache/zypp`, `zypper clean --all`), Pacman (`/var/cache/pacman/pkg`, `pacman -Sc --noconfirm`) ou APK (`/var/cache/apk`, `apk cache clean`); a sugestão mostra só o gerenciador presente e a limpeza usa o mesmo alvo.
+- **Testes**: `npm test` = 36/36; `test/disk-distro.test.js` cobre detecção prioridade/ausência e comandos de cada gerenciador; `test/modules.test.js` valida `os.root` e o 403 das ações privilegiadas (pulado automaticamente se a suíte rodar como root).
+- **Limitações**: o sandbox é non-root, então a limpeza real como root e a montagem SMB não foram executadas; a detecção cross-distro foi validada com verificador injetado, não em máquinas Fedora/openSUSE/Arch reais.

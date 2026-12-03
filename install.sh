@@ -16,7 +16,8 @@ echo "🐧 Instalando Linux-monitor em $INSTALL_DIR"
 echo "=============================================================================="
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo "❌ Execute com sudo: o backup em $BACKUP_DIR e a montagem SMB exigem root."
+    echo "❌ Execute com sudo: limpeza de disco, remoção de apps, cache do kernel, serviços,"
+    echo "   backup em $BACKUP_DIR e montagem SMB exigem root."
     echo "   sudo ./install.sh"
     exit 1
 fi

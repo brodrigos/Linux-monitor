@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 const { promisify } = require('util');
+const { requireRoot } = require('./privileges');
 const router = express.Router();
 
 const exec = promisify(execFile);
@@ -143,39 +144,122 @@ router.get('/scan', async (req, res) => {
   });
 });
 
-const SUGGESTIONS = [
-  {
-    id: 'journal',
-    title: 'Logs do systemd-journald',
-    description: 'Mantém apenas os 100 MB mais recentes do journal.',
-    measure: () => duBytes('/var/log/journal')
-  },
+// Cada distro guarda o cache de pacotes em um lugar e limpa com um comando.
+// O painel detecta o gerenciador disponível, então a limpeza funciona em
+// Ubuntu/Debian, Fedora/RHEL, openSUSE, Arch e Alpine.
+const PACKAGE_MANAGERS = [
   {
     id: 'apt',
+    binary: 'apt-get',
     title: 'Cache do APT',
     description: 'Remove pacotes .deb já baixados. Nada instalado é afetado.',
-    measure: () => duBytes('/var/cache/apt')
+    cachePath: '/var/cache/apt',
+    args: ['clean']
   },
   {
-    id: 'tmp',
-    title: 'Arquivos antigos em /tmp',
-    description: 'Remove apenas itens com mais de 7 dias. Sessões ativas são preservadas.',
-    measure: () => duBytes('/tmp')
+    id: 'dnf',
+    binary: 'dnf',
+    title: 'Cache do DNF',
+    description: 'Limpa metadados e pacotes baixados pelo DNF. Nada instalado é afetado.',
+    cachePath: '/var/cache/dnf',
+    args: ['clean', 'all']
   },
   {
-    id: 'snaps',
-    title: 'Revisões antigas de snaps',
-    description: 'Remove revisões desativadas que ainda ocupam espaço.',
-    count: true,
-    measure: countDisabledSnaps
+    id: 'zypper',
+    binary: 'zypper',
+    title: 'Cache do Zypper',
+    description: 'Limpa repositórios e pacotes baixados pelo Zypper. Nada instalado é afetado.',
+    cachePath: '/var/cache/zypp',
+    args: ['clean', '--all']
+  },
+  {
+    id: 'pacman',
+    binary: 'pacman',
+    title: 'Cache do Pacman',
+    description: 'Remove pacotes antigos de /var/cache/pacman/pkg. Nada instalado é afetado.',
+    cachePath: '/var/cache/pacman/pkg',
+    args: ['-Sc', '--noconfirm']
+  },
+  {
+    id: 'apk',
+    binary: 'apk',
+    title: 'Cache do APK',
+    description: 'Limpa o cache de pacotes do Alpine. Nada instalado é afetado.',
+    cachePath: '/var/cache/apk',
+    args: ['cache', 'clean']
   }
 ];
+
+function hasCommand(name) {
+  const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  return dirs.some(dir => {
+    try {
+      fs.accessSync(path.join(dir, name), fs.constants.X_OK);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+// Função pura (verificador injetado) para testar a detecção sem depender do host.
+function pickPackageManager(has) {
+  return PACKAGE_MANAGERS.find(manager => has(manager.binary)) || null;
+}
+
+function packageManager() {
+  return pickPackageManager(hasCommand);
+}
+
+/**
+ * Sugestões de limpeza segura. A sugestão de cache de pacotes usa o
+ * gerenciador da distro detectada (apt, dnf, zypper, pacman ou apk).
+ */
+function buildSuggestions() {
+  const manager = packageManager();
+
+  const suggestions = [
+    {
+      id: 'journal',
+      title: 'Logs do systemd-journald',
+      description: 'Mantém apenas os 100 MB mais recentes do journal.',
+      measure: () => duBytes('/var/log/journal')
+    }
+  ];
+
+  if (manager) {
+    suggestions.push({
+      id: manager.id,
+      title: manager.title,
+      description: manager.description,
+      measure: () => duBytes(manager.cachePath)
+    });
+  }
+
+  suggestions.push(
+    {
+      id: 'tmp',
+      title: 'Arquivos antigos em /tmp',
+      description: 'Remove apenas itens com mais de 7 dias. Sessões ativas são preservadas.',
+      measure: () => duBytes('/tmp')
+    },
+    {
+      id: 'snaps',
+      title: 'Revisões antigas de snaps',
+      description: 'Remove revisões desativadas que ainda ocupam espaço.',
+      count: true,
+      measure: countDisabledSnaps
+    }
+  );
+
+  return suggestions;
+}
 
 /**
  * GET /api/disk/suggestions — Itens seguros para liberar espaço.
  */
 router.get('/suggestions', async (req, res) => {
-  const suggestions = await Promise.all(SUGGESTIONS.map(async def => {
+  const suggestions = await Promise.all(buildSuggestions().map(async def => {
     const value = await def.measure();
     return def.count
       ? { id: def.id, title: def.title, description: def.description, count: value, sizeBytes: null, canClean: value > 0 }
@@ -191,13 +275,6 @@ const CLEANERS = {
     run: async () => {
       await exec('journalctl', ['--vacuum-size=100M'], { timeout: 60000 });
       return 'Journal limitado a 100 MB';
-    }
-  },
-  apt: {
-    label: 'Cache do APT',
-    run: async () => {
-      await exec('apt-get', ['clean'], { timeout: 60000 });
-      return 'Cache limpo';
     }
   },
   tmp: {
@@ -231,20 +308,41 @@ const CLEANERS = {
   }
 };
 
+function buildCleaners() {
+  const cleaners = { ...CLEANERS };
+  const manager = packageManager();
+
+  if (manager) {
+    cleaners[manager.id] = {
+      label: manager.title,
+      run: async () => {
+        await exec(manager.binary, manager.args, { timeout: 120000 });
+        return `${manager.title} limpo`;
+      }
+    };
+  }
+
+  return cleaners;
+}
+
 /**
  * POST /api/disk/cleanup — Executa apenas alvos conhecidos.
  */
 router.post('/cleanup', async (req, res) => {
   const target = req.body && req.body.target;
-  const ids = target === 'all' ? Object.keys(CLEANERS) : [target];
+  const cleaners = buildCleaners();
+  const ids = target === 'all' ? Object.keys(cleaners) : [target];
 
-  if (!ids.every(id => Object.prototype.hasOwnProperty.call(CLEANERS, id))) {
+  if (!ids.every(id => Object.prototype.hasOwnProperty.call(cleaners, id))) {
     return res.status(400).json({ success: false, error: 'Alvo de limpeza inválido' });
   }
 
+  // Valida o alvo primeiro (400) e só então exige root (403).
+  if (requireRoot(res)) return;
+
   const results = [];
   for (const id of ids) {
-    const cleaner = CLEANERS[id];
+    const cleaner = cleaners[id];
     try {
       results.push({ id, label: cleaner.label, ok: true, detail: await cleaner.run() });
     } catch (err) {
@@ -269,5 +367,6 @@ module.exports = {
   register(app) {
     app.use('/api/disk', router);
   },
-  router
+  router,
+  _internals: { pickPackageManager, packageManagers: PACKAGE_MANAGERS }
 };

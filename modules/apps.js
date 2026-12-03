@@ -1,6 +1,7 @@
 const express = require('express');
 const { execFile } = require('child_process');
 const { promisify } = require('util');
+const { requireRoot } = require('./privileges');
 const router = express.Router();
 
 const run = promisify(execFile);
@@ -60,6 +61,9 @@ router.post('/remove', async (req, res) => {
   if (!PACKAGE_NAME.test(name)) {
     return res.status(400).json({ success: false, error: 'Nome de pacote inválido' });
   }
+
+  // Valida o nome primeiro (400) e só então exige root (403).
+  if (requireRoot(res)) return;
 
   try {
     await run('snap', ['remove', name], { timeout: 120000, maxBuffer: 4 * 1024 * 1024 });

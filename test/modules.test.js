@@ -64,6 +64,7 @@ test('status entrega o contrato consumido pelo dashboard', async () => {
   assert.ok(json.mem.usagePercent >= 0 && json.mem.usagePercent <= 100);
   assert.equal(typeof json.mem.swapused, 'number');
   assert.ok(Array.isArray(json.disks));
+  assert.equal(typeof json.os.root, 'boolean');
 });
 
 test('serviços e processos respondem no formato da interface', async () => {
@@ -112,6 +113,24 @@ test('ações de serviço e processo validam entrada sem executar nada', async (
     body: { pid: 999999, signal: 'SIGWHATEVER' }
   });
   assert.equal(badSignal.res.status, 400);
+});
+
+test('ações privilegiadas exigem root quando o painel roda sem root', async t => {
+  const { isRoot } = require('../modules/privileges');
+  if (isRoot()) return t.skip('teste roda como root');
+
+  const cleanup = await api('/api/disk/cleanup', { method: 'POST', body: { target: 'tmp' } });
+  assert.equal(cleanup.res.status, 403);
+  assert.match(cleanup.json.error, /root/);
+
+  const clearCache = await api('/api/memory/clear-cache', { method: 'POST' });
+  assert.equal(clearCache.res.status, 403);
+
+  const service = await api('/api/service/action', {
+    method: 'POST',
+    body: { action: 'restart', service: 'ssh.service' }
+  });
+  assert.equal(service.res.status, 403);
 });
 
 test('apps responde lista e recusa nome inválido', async () => {

@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const si = require('systeminformation');
+const { requireRoot } = require('./privileges');
 const router = express.Router();
 
 function memoryPayload(mem) {
@@ -30,6 +31,8 @@ router.get('/', async (req, res) => {
  * POST /api/memory/clear-cache — Limpa cache do kernel (requer root)
  */
 router.post('/clear-cache', async (req, res) => {
+  if (requireRoot(res)) return;
+
   try {
     fs.writeFileSync('/proc/sys/vm/drop_caches', '3');
     const mem = memoryPayload(await si.mem());

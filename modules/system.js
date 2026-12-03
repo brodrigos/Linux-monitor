@@ -3,6 +3,7 @@ const { execFile } = require('child_process');
 const { promisify } = require('util');
 const si = require('systeminformation');
 const { systemctl, isUnavailable } = require('./systemctl');
+const { requireRoot } = require('./privileges');
 const router = express.Router();
 
 const exec = promisify(execFile);
@@ -152,6 +153,9 @@ router.post('/service/action', async (req, res) => {
     return res.status(400).json({ success: false, error: 'Nome de serviço inválido' });
   }
 
+  // Valida a entrada primeiro (400) e só então exige root (403).
+  if (requireRoot(res)) return;
+
   try {
     await systemctl([action, service], { timeout: 30000 });
     res.json({ success: true, message: `Serviço ${service} ${ACTION_LABELS[action]}.` });
@@ -208,6 +212,9 @@ router.post('/process/action', async (req, res) => {
   if (!normalizedSignal) {
     return res.status(400).json({ success: false, error: 'Sinal não permitido' });
   }
+
+  // Valida a entrada primeiro (400) e só então exige root (403).
+  if (requireRoot(res)) return;
 
   try {
     await exec('kill', [`-${normalizedSignal}`, String(pid)], { timeout: 5000 });
