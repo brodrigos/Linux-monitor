@@ -49,7 +49,7 @@ test('protege systemd, glibc, sudo e pacotes de kernel', () => {
     'systemd', 'systemd-sysv', 'libsystemd0',
     'glibc', 'glibc-common', 'libc6', 'libc6-dev', 'musl', 'musl-dev',
     'sudo', 'doas',
-    'linux', 'linux-lts', 'linux-zen',
+    'linux', 'linux-lts', 'linux-zen', 'linux-edge', 'linux-virt',
     'linux-image-6.8.0-31-generic', 'linux-headers-6.8.0-31',
     'kernel', 'kernel-core', 'kernel-default', 'kernel-modules'
   ];
