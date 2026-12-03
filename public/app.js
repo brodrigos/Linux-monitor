@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==================== AUTENTICAÇÃO ====================
   const AUTH_TOKEN_KEY = 'linux-monitor-token';
   let authToken = localStorage.getItem(AUTH_TOKEN_KEY) || '';
-  // Verdadeiro quando o servidor roda com PANEL_AUTH=off (sem token).
+  // Verdadeiro quando o servidor roda sem token (padrão, ou PANEL_AUTH=off).
   let authDisabled = false;
 
   function showAuthGate(message) {
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Sem token válido: só entra direto quando o servidor está com PANEL_AUTH=off.
+    // Sem token válido: só entra direto quando o servidor está sem autenticação (padrão).
     try {
       await verifyAuth('');
       await onAuthenticated();

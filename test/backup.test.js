@@ -18,6 +18,7 @@ process.env.DATA_DIR = DATA_DIR;
 process.env.BACKUP_DIR = BACKUP_DIR;
 process.env.BACKUP_PATHS = SOURCE_DIR;
 process.env.BACKUP_RETENTION = '2';
+delete process.env.PANEL_AUTH;
 process.env.PANEL_TOKEN = 'token-de-teste';
 process.env.SMB_ROOT = path.join(ROOT, 'smb');
 process.env.HOST = '127.0.0.1';

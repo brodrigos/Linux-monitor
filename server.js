@@ -31,10 +31,14 @@ function loadOrCreateToken() {
   return token;
 }
 
-// PANEL_AUTH=off desativa o token por completo (rede confiável, uso local).
-// Nesse modo o painel fica aberto para qualquer um que alcance a porta.
-const AUTH_DISABLED = ['off', 'disabled', 'none', 'false', '0', 'no']
-  .includes(String(process.env.PANEL_AUTH || '').trim().toLowerCase());
+// O padrão é sem token: o painel abre direto. Para exigir token, defina
+// PANEL_AUTH=on — ou apenas PANEL_TOKEN, que liga a autenticação sozinho.
+// PANEL_AUTH=off desliga explicitamente, mesmo com PANEL_TOKEN definido.
+const AUTH_OFF_VALUES = ['off', 'disabled', 'none', 'false', '0', 'no'];
+const AUTH_SETTING = String(process.env.PANEL_AUTH || '').trim().toLowerCase();
+const AUTH_DISABLED = AUTH_SETTING
+  ? AUTH_OFF_VALUES.includes(AUTH_SETTING)
+  : !String(process.env.PANEL_TOKEN || '').trim();
 
 const AUTH_TOKEN = AUTH_DISABLED ? '' : loadOrCreateToken();
 
@@ -91,9 +95,9 @@ function start() {
   server.listen(PORT, HOST, () => {
     console.log(`Linux-monitor server running on http://${HOST}:${PORT}`);
     if (AUTH_DISABLED) {
-      console.warn('[auth] AUTENTICAÇÃO DESATIVADA (PANEL_AUTH=off) — o painel está aberto para qualquer um que alcance esta porta.');
+      console.warn('[auth] SEM TOKEN — o painel está aberto para qualquer um que alcance esta porta (inclusive ações destrutivas). Para exigir token: PANEL_AUTH=on.');
     } else if (!process.env.PANEL_TOKEN) {
-      console.log(`[auth] Use o token em ${TOKEN_FILE} para entrar no painel`);
+      console.log(`[auth] Use o token em ${TOKEN_FILE} (ex.: sudo cat ${TOKEN_FILE}) para entrar no painel`);
     }
   });
 }

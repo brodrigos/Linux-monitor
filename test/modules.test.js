@@ -14,6 +14,7 @@ fs.mkdirSync(BACKUP_DIR, { recursive: true });
 process.env.DATA_DIR = DATA_DIR;
 process.env.BACKUP_DIR = BACKUP_DIR;
 process.env.BACKUP_PATHS = DATA_DIR;
+delete process.env.PANEL_AUTH;
 process.env.PANEL_TOKEN = 'token-de-teste';
 process.env.HOST = '127.0.0.1';
 

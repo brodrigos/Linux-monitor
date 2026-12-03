@@ -78,23 +78,21 @@ chmod +x install.sh
 Abra no navegador:
 `http://<IP-DO-SERVIDOR>:3032` (ex: `http://192.168.1.101:3032`)
 
-O painel exige um **token de acesso**. Na primeira execução ele é gerado em `.panel-token` (permissão `600`) no diretório do projeto. Informe-o na tela de login; o token fica no `localStorage` do navegador. Para usar um token fixo (containers, automação), defina `PANEL_TOKEN`.
-
-Para **desativar o token**, inicie com `PANEL_AUTH=off`, de preferência escutando só na própria máquina:
-
-```bash
-sudo PANEL_AUTH=off HOST=127.0.0.1 PORT=3032 node server.js
-```
-
-Nesse modo o painel abre direto, a API responde sem `Authorization` e o log avisa. **Atenção:** sem token, **qualquer um que alcance a porta** pode usar *todas* as ações do painel, inclusive as destrutivas — encerrar processos, limpar disco, remover aplicativos e criar/remover backups e compartilhamentos SMB. Use apenas em rede confiável, restrito a `HOST=127.0.0.1` (acesse por túnel SSH) ou com a porta bloqueada no firewall, por exemplo:
+Por padrão o painel **abre sem token**, sem tela de login: a API responde sem `Authorization` e o log avisa. **Atenção:** sem token, **qualquer um que alcance a porta** pode usar *todas* as ações do painel, inclusive as destrutivas — encerrar processos, limpar disco, remover aplicativos e criar/remover backups e compartilhamentos SMB. Em servidor exposto, restrinja a `HOST=127.0.0.1` (acesse por túnel SSH) ou bloqueie a porta no firewall, por exemplo:
 
 ```bash
 sudo ufw allow from 192.168.1.0/24 to any port 3032 proto tcp
 ```
 
-Nunca exponha esse modo na internet. Sem `PANEL_AUTH` o padrão continua exigindo token.
+### Habilitar o token depois
 
-Todas as rotas `/api` exigem `Authorization: Bearer <token>` ou `?token=<token>` (usado por links de download e pelo EventSource).
+Inicie com `PANEL_AUTH=on`. Na primeira execução nesse modo o token é gerado em `.panel-token` (permissão `600`) no diretório do projeto; leia com `sudo cat .panel-token` e informe na tela de login (o token fica no `localStorage` do navegador). Para usar um token fixo (containers, automação), defina `PANEL_TOKEN` — **definir só `PANEL_TOKEN` já liga a autenticação**.
+
+```bash
+sudo PANEL_AUTH=on PORT=3032 node server.js
+```
+
+Com o token ligado, todas as rotas `/api` exigem `Authorization: Bearer <token>` ou `?token=<token>` (usado por links de download e pelo EventSource). `PANEL_AUTH=off` volta a desligar, mesmo que `PANEL_TOKEN` esteja definido.
 
 ### Variáveis de ambiente
 
@@ -102,8 +100,8 @@ Todas as rotas `/api` exigem `Authorization: Bearer <token>` ou `?token=<token>`
 | --- | --- | --- |
 | `PORT` | `3032` | Porta HTTP |
 | `HOST` | `0.0.0.0` | Interface de escuta |
-| `PANEL_TOKEN` | gerado em `.panel-token` | Token de acesso |
-| `PANEL_AUTH` | `on` | `off` desativa o token e abre o painel (inclusive as ações destrutivas) |
+| `PANEL_TOKEN` | — | Token fixo; defini-lo sozinho já exige autenticação |
+| `PANEL_AUTH` | `off` | `on` exige token (gerado em `.panel-token`); `off` mantém o painel aberto, inclusive para as ações destrutivas |
 | `DATA_DIR` | raiz do projeto | Onde ficam estado, agendamentos, shares e token |
 | `BACKUP_DIR` | `/var/backups/linux-monitor` | Destino local dos backups (criado com `700`) |
 | `BACKUP_PATHS` | `/etc,/home` | Caminhos incluídos no backup |
@@ -151,7 +149,12 @@ Distribuído sob a licença MIT. Desenvolvido por [Brodrigos](https://github.com
 
 ## 📋 Changelog & Histórico de Versões
 
-### 🧩 v1.7.0 (Versão Atual) — Ícone da distro e acesso sem token
+### 🧩 v1.8.0 (Versão Atual) — Padrão sem token
+- **Sem token por padrão**: o painel abre direto, sem tela de login; a API responde sem `Authorization` e o log avisa do risco. Para exigir token, use `PANEL_AUTH=on` (o token é gerado em `.panel-token`) ou defina `PANEL_TOKEN`, que liga a autenticação sozinho; `PANEL_AUTH=off` desliga de novo.
+- **Testes**: `test/auth-default.test.js` sobe o servidor sem `PANEL_AUTH` e sem `PANEL_TOKEN` e valida `authDisabled`, API aberta e ausência de `.panel-token`; `test/auth-off.test.js` cobre o desligamento explícito.
+- **Instalação**: o `install.sh` avisa que o painel começa aberto e como habilitar o token no serviço systemd.
+
+### 🧩 v1.7.0 — Ícone da distro e acesso sem token
 - **Ícone da distro**: a barra superior identifica a distribuição por `/etc/os-release` (`ID`, `ID_LIKE` e derivados) e troca a logo e o favicon para o ícone correspondente em `public/distros/` (25 distros; fallback no Tux).
 - **Token opcional**: `PANEL_AUTH=off` desativa a autenticação por completo — a API responde sem `Authorization`, o frontend pula a tela de login e o log avisa do risco.
 - **Barra superior enxuta**: removida a linha "Desktop principal" abaixo do nome; ficam só o título e o ícone da distro.
